@@ -1,0 +1,1491 @@
+# CRITICAL SYSTEM-WIDE CORRECTION
+## Import Substitution Matching, Technical Compatibility and Scoring Engine
+
+Review and correct the existing National Import Substitution Management
+System (NISMS).
+
+Preserve the existing application design, navigation, architecture,
+functional modules, charts, forms and working features.
+
+The application currently contains unrealistic and technically incorrect
+relationships between imported products and proposed local raw material
+alternatives.
+
+For example, the system recommends:
+
+Imported Product: Used Diesel Vehicles (>2500cc)
+HS Code: 8703332000
+Proposed Local Alternative: Cocoa Husks & Butter
+Substitution Potential Score: 83.3%
+
+This is an invalid direct import substitution recommendation.
+
+The system appears to be assigning local raw materials to imported
+products without adequately establishing their technical compatibility,
+industrial application, manufacturing requirements or position within
+the production value chain.
+
+Investigate the actual implementation to identify the root cause.
+
+Correct this problem throughout the ENTIRE application.
+
+Do not limit the correction to the example provided.
+
+Do not simply remove the incorrect record or hardcode a replacement.
+
+Implement a scientifically informed, industrially relevant and
+evidence-based import substitution matching and assessment framework.
+
+============================================================
+1. CONDUCT A COMPLETE SYSTEM AUDIT
+============================================================
+
+Review all existing:
+
+- Imported product datasets.
+- HS Code classifications.
+- Raw material datasets.
+- Local alternative datasets.
+- Product-to-material relationships.
+- Manufacturer-to-product relationships.
+- Research-to-product relationships.
+- Technology-to-product relationships.
+- Machinery-to-product relationships.
+- Industrial sector mappings.
+- Industrial subsector mappings.
+- Value chain relationships.
+- Import substitution recommendations.
+- Substitution scoring algorithms.
+- Mock data generators.
+- Assessment records.
+- Substitution programmes.
+- Economic impact calculations.
+- Dashboard calculations.
+- AI-generated recommendations.
+- Reports and exports.
+- Previously persisted demonstration data.
+
+Identify and correct:
+
+- Random material assignments.
+- Arbitrary product matching.
+- Incorrect industrial relationships.
+- Incompatible material recommendations.
+- Incorrect HS Code associations.
+- Misleading substitution scores.
+- Scientifically unsupported relationships.
+- Incorrect manufacturing assumptions.
+- Unrelated research recommendations.
+- Duplicate relationships.
+- Circular value chain relationships.
+- Artificially inflated substitution potential.
+- Incorrect foreign exchange savings estimates.
+
+Remove matching logic based on:
+
+- Random array selection.
+- Array indexes.
+- Modulo arithmetic.
+- Product ID proximity.
+- Randomly generated compatibility scores.
+- Unrelated keyword similarities.
+- Shared sectors alone.
+- Import expenditure alone.
+- Raw material availability alone.
+
+Synthetic data generation may be used to populate demonstration
+quantities, prices and fictional organisations.
+
+Technical product relationships must come from a curated compatibility
+knowledge base.
+
+============================================================
+2. ESTABLISH THE FUNDAMENTAL BUSINESS RULE
+============================================================
+
+The availability of a local raw material does not automatically make
+it a suitable substitute for an imported product.
+
+A valid import substitution recommendation must establish:
+
+1. What the imported product is.
+2. Its material composition.
+3. Its industrial function.
+4. Its technical specifications.
+5. Its manufacturing process.
+6. Its required production inputs.
+7. Its position within the value chain.
+8. Its required processing technology.
+9. Its quality and performance requirements.
+10. How the proposed local alternative contributes to replacing it.
+
+Where these relationships cannot be established, the system must
+return:
+
+"No technically validated local substitute identified."
+
+Never force every imported product to have a local substitute.
+
+It is acceptable for imported products to have no identified local
+alternative.
+
+============================================================
+3. CLASSIFY EVERY IMPORTED PRODUCT
+============================================================
+
+Before conducting any substitution assessment, classify every imported
+product into the appropriate product category.
+
+PRODUCT CLASSIFICATIONS:
+
+RM01 — Primary Raw Material
+Examples:
+- Natural rubber
+- Limestone
+- Silica sand
+- Cotton
+- Iron ore
+
+RM02 — Processed Raw Material
+Examples:
+- Industrial starch
+- Calcium carbonate
+- Refined vegetable oils
+- Processed rubber
+- Paper pulp
+
+RM03 — Industrial Chemicals
+Examples:
+- Industrial solvents
+- Industrial adhesives
+- Chemical additives
+- Industrial pigments
+
+RM04 — Intermediate Products
+Examples:
+- Steel sheets
+- Plastic resins
+- Aluminium profiles
+- Processed industrial compounds
+
+RM05 — Industrial Components
+Examples:
+- Rubber gaskets
+- Bearings
+- Electrical connectors
+- Mechanical seals
+- Fasteners
+
+RM06 — Spare Parts
+Examples:
+- Vehicle filters
+- Brake pads
+- Engine components
+- Transmission components
+
+RM07 — Machinery and Capital Equipment
+Examples:
+- Industrial machines
+- Processing equipment
+- Manufacturing equipment
+
+RM08 — Finished Products
+Examples:
+- Motor vehicles
+- Refrigerators
+- Computers
+- Mobile phones
+- Uninterruptible power supplies
+
+RM09 — Agricultural Products
+Examples:
+- Wheat
+- Rice
+- Maize
+- Soybeans
+
+RM10 — Unclassified Products
+Products requiring further technical assessment.
+
+Distinguish primary classification from secondary applications and
+allow multiple industrial applications where appropriate.
+
+Do not classify products solely by matching words in their descriptions.
+
+Use HS Code hierarchy, product specifications, industrial applications
+and curated product classifications.
+
+Where classification is ambiguous, require expert review.
+
+============================================================
+4. IMPLEMENT SUBSTITUTION RELATIONSHIP TYPES
+============================================================
+
+Every imported product and local alternative relationship must have
+an explicitly defined substitution type.
+
+TYPE 1 — DIRECT PRODUCT SUBSTITUTION
+
+A domestically manufactured product that can perform the same function
+as the imported product and meet equivalent requirements.
+
+Examples:
+
+- Imported industrial starch → Locally manufactured industrial starch.
+- Imported calcium carbonate → Locally processed calcium carbonate.
+- Imported rubber seals → Locally manufactured rubber seals.
+- Imported vehicle → Compatible locally manufactured vehicle.
+
+TYPE 2 — RAW MATERIAL SUBSTITUTION
+
+A local raw material replacing an imported production input for a
+specific industrial application.
+
+Examples:
+
+- Imported natural rubber → Locally sourced natural rubber of
+  equivalent grade.
+- Imported silica sand → Locally processed silica sand meeting
+  required purity.
+- Imported industrial starch → Locally produced cassava starch
+  meeting the required specification.
+
+TYPE 3 — COMPONENT SUBSTITUTION
+
+A locally manufactured component replacing an imported component
+within a larger product.
+
+Examples:
+
+- Imported vehicle gasket → Locally manufactured vehicle gasket.
+- Imported automotive glass → Locally manufactured automotive glass.
+- Imported machine housing → Locally fabricated machine housing.
+
+TYPE 4 — INDIRECT SUBSTITUTION
+
+A local resource that contributes to the production of an imported
+product through one or more processing stages.
+
+Examples:
+
+- Limestone → Calcium carbonate → Paint production.
+- Natural rubber → Rubber compound → Vehicle seal.
+- Silica sand → Processed glass → Automotive glass.
+- Cotton → Yarn → Fabric → Garments.
+
+TYPE 5 — FUNCTIONAL SUBSTITUTION
+
+An alternative material or product capable of performing a comparable
+function under defined technical conditions.
+
+Examples:
+
+- Cassava starch replacing another starch in an approved application.
+- Agricultural fibre replacing conventional fibre in a tested
+  composite application.
+
+Functional replacements require performance testing and validation.
+
+TYPE 6 — RESEARCH AND DEVELOPMENT OPPORTUNITY
+
+A scientifically plausible relationship requiring additional research,
+laboratory testing, pilot production or commercial validation.
+
+These must be displayed separately from established substitution
+opportunities.
+
+TYPE 7 — INCOMPATIBLE
+
+No valid technical or industrial relationship exists for the proposed
+application.
+
+TYPE 8 — INSUFFICIENT EVIDENCE
+
+The relationship cannot currently be established from available
+information.
+
+Incompatible and insufficient-evidence relationships must never
+receive a positive direct substitution recommendation.
+
+============================================================
+5. INTRODUCE A TECHNICAL COMPATIBILITY VALIDATION ENGINE
+============================================================
+
+Create a centralised Technical Compatibility Engine that runs before
+the Import Substitution Potential Index is calculated.
+
+The engine must evaluate:
+
+- Product classification.
+- Material composition.
+- Functional equivalence.
+- Physical properties.
+- Chemical properties.
+- Required material grade.
+- Manufacturing process.
+- Industrial application.
+- Processing requirements.
+- Technology requirements.
+- Quality requirements.
+- Applicable standards.
+- Production value chain.
+- Supporting research evidence.
+- Commercial validation.
+- Expert assessment status.
+
+Return one of the following compatibility statuses:
+
+- Verified Compatible
+- Conditionally Compatible
+- Research Required
+- Indirect Relationship
+- Incompatible
+- Insufficient Evidence
+
+ASSESSMENT RULES:
+
+Verified Compatible:
+Eligible for the appropriate substitution assessment.
+
+Conditionally Compatible:
+Eligible for preliminary assessment with outstanding conditions.
+
+Research Required:
+Eligible for research opportunity tracking only.
+
+Indirect Relationship:
+Eligible for value chain and local content assessment.
+
+Incompatible:
+Exclude from substitution scoring.
+
+Insufficient Evidence:
+Withhold substitution scoring pending technical assessment.
+
+Technical incompatibility must override all economic and availability
+scores.
+
+High import expenditure must never compensate for technical
+incompatibility.
+
+============================================================
+6. DEVELOP A PRODUCT–MATERIAL COMPATIBILITY KNOWLEDGE BASE
+============================================================
+
+Create a dedicated, reusable and editable knowledge base containing
+technically meaningful industrial relationships.
+
+Use structured TypeScript data.
+
+Each relationship should contain:
+
+- Relationship ID
+- Imported product ID
+- HS Code
+- Imported product name
+- Product classification
+- Industrial sector
+- Industrial subsector
+- Proposed local product
+- Proposed local raw material
+- Substitution type
+- Material function
+- Manufacturing process
+- Required processing stages
+- Intermediate products
+- Expected final product
+- Required technology
+- Required machinery
+- Required material grade
+- Relevant quality requirements
+- Industrial applications
+- Technical limitations
+- Technical compatibility status
+- Technology readiness level
+- Evidence source
+- Evidence description
+- Evidence quality
+- Validation status
+- Assessment officer
+- Assessment date
+- Expert approval status
+
+Support many-to-many relationships.
+
+One imported product may require multiple local raw materials.
+
+One local raw material may contribute to multiple imported products.
+
+A relationship must specify the exact application for which it is
+relevant.
+
+Do not treat all materials associated with an industry as substitutes
+for every product within that industry.
+
+============================================================
+7. CORRECT INDUSTRIAL RELATIONSHIPS ACROSS ALL SECTORS
+============================================================
+
+Apply the following illustrative industrial relationships when
+auditing and rebuilding the demonstration dataset.
+
+These are candidate relationships subject to product-specific
+validation.
+
+------------------------------------------------------------
+A. MOTOR VEHICLES AND AUTOMOTIVE COMPONENTS
+------------------------------------------------------------
+
+Imported Product:
+Used Diesel Vehicles (>2500cc)
+
+HS Code:
+8703332000
+
+Correct Direct Product Alternative:
+A domestically manufactured or assembled vehicle of comparable
+function, capacity, quality and market suitability.
+
+Potential domestic production inputs:
+
+- Steel sheets → Vehicle body and chassis.
+- Aluminium alloys → Selected engine and body components.
+- Natural or synthetic rubber compounds → Seals and hoses.
+- Automotive-grade glass → Windscreens and windows.
+- Copper → Electrical wiring.
+- Engineering plastics → Interior components.
+- Processed leather → Upholstery.
+- Qualified automotive fabrics → Interior seating.
+
+Display indirect relationships through the appropriate processing
+and manufacturing stages.
+
+Do not display the following as direct substitutes for vehicles:
+
+- Cocoa husks.
+- Cocoa butter.
+- Cassava.
+- Limestone.
+- Natural rubber.
+- Iron ore.
+- Cotton.
+- Agricultural waste.
+- Silica sand.
+
+These materials require an established industrial pathway before
+being associated with a specific vehicle component.
+
+Separate cocoa husks and cocoa butter into distinct raw material
+records because they have different properties and applications.
+
+------------------------------------------------------------
+B. GASKETS, WASHERS AND OTHER SEALS
+------------------------------------------------------------
+
+HS Code:
+4016930000
+
+Direct Alternative:
+Locally manufactured gaskets, washers and seals meeting the required
+specifications.
+
+Potential Material Inputs:
+
+- Suitable natural rubber compounds.
+- Nitrile rubber for appropriate applications.
+- EPDM rubber for appropriate applications.
+- Silicone rubber for appropriate applications.
+- Other approved elastomer compounds.
+
+Required validation:
+
+- Operating temperature.
+- Pressure resistance.
+- Chemical resistance.
+- Fluid compatibility.
+- Hardness.
+- Dimensional tolerance.
+- Durability.
+
+Do not assume natural rubber is suitable for every seal application.
+
+------------------------------------------------------------
+C. UNINTERRUPTIBLE POWER SUPPLY
+------------------------------------------------------------
+
+HS Code:
+8504401000
+
+Direct Alternative:
+Locally manufactured or assembled UPS of equivalent capacity and
+performance.
+
+Potential Component Relationships:
+
+- Copper → Transformer windings and wiring.
+- Steel → Enclosures.
+- Aluminium → Heat sinks.
+- Suitable polymers → Insulation and housing.
+- Compatible battery systems → Energy storage.
+- Electronic components → Power conversion and control.
+
+Distinguish between:
+
+- Local assembly.
+- Local component manufacturing.
+- Domestic raw material utilisation.
+- Imported electronic component dependency.
+
+------------------------------------------------------------
+D. TELECOMMUNICATIONS EQUIPMENT
+------------------------------------------------------------
+
+HS Code:
+8517620000
+
+Direct Alternative:
+Locally manufactured or assembled equivalent telecommunications
+equipment.
+
+Potential Component Relationships:
+
+- Copper wiring.
+- Suitable aluminium enclosures.
+- Engineering plastics.
+- Printed circuit board assemblies.
+- Certified electronic components.
+- Appropriate telecommunications modules.
+
+Do not recommend unrelated agricultural products as direct
+telecommunications equipment substitutes.
+
+------------------------------------------------------------
+E. INDUSTRIAL STARCH
+------------------------------------------------------------
+
+Potential Alternatives:
+
+- Cassava starch.
+- Maize starch.
+- Potato starch.
+- Other technically suitable starches.
+
+Required Validation:
+
+- Viscosity.
+- Purity.
+- Moisture content.
+- Gelatinisation characteristics.
+- Required industrial grade.
+- Specific industrial application.
+
+------------------------------------------------------------
+F. CALCIUM CARBONATE
+------------------------------------------------------------
+
+Potential Domestic Inputs:
+
+- Suitable limestone.
+- Suitable marble.
+- Other validated calcium carbonate sources.
+
+Processing Requirements:
+
+- Crushing.
+- Grinding.
+- Classification.
+- Purification where required.
+- Required particle-size control.
+
+Applications:
+
+- Paint.
+- Plastics.
+- Paper.
+- Construction materials.
+
+Validate purity, whiteness and particle size for each application.
+
+------------------------------------------------------------
+G. PAPER AND PAPER PULP
+------------------------------------------------------------
+
+Potential Inputs:
+
+- Suitable wood fibre.
+- Bamboo.
+- Sugarcane bagasse.
+- Recovered paper.
+- Suitable agricultural fibres.
+
+Require pulping, processing, quality assessment and commercial
+viability analysis.
+
+------------------------------------------------------------
+H. GLASS MANUFACTURING
+------------------------------------------------------------
+
+Potential Inputs:
+
+- Industrial-grade silica sand.
+- Soda ash.
+- Limestone.
+- Dolomite.
+- Suitable recycled glass.
+
+Differentiate between ordinary glass, automotive glass, laboratory
+glass and specialist optical glass.
+
+------------------------------------------------------------
+I. TEXTILES AND GARMENTS
+------------------------------------------------------------
+
+Potential Inputs:
+
+- Cotton.
+- Suitable bast fibres.
+- Processed natural fibres.
+- Compatible synthetic fibres.
+- Locally manufactured yarn.
+- Locally woven fabric.
+
+Establish the complete production pathway from fibre preparation
+through spinning, weaving, finishing and garment manufacturing.
+
+------------------------------------------------------------
+J. ACTIVATED CARBON
+------------------------------------------------------------
+
+Potential Feedstocks:
+
+- Coconut shells.
+- Palm kernel shells.
+- Suitable hardwood residues.
+- Other validated carbon-rich agricultural residues.
+
+Require application-specific testing and processing validation.
+
+------------------------------------------------------------
+K. METAL PRODUCTS AND MACHINERY
+------------------------------------------------------------
+
+Potential Inputs:
+
+- Processed iron and steel.
+- Aluminium alloys.
+- Copper.
+- Suitable recycled metals.
+- Engineering-grade metal products.
+
+Differentiate between:
+
+- Mineral resources.
+- Refined metals.
+- Metal alloys.
+- Fabricated components.
+- Finished machinery.
+
+Never treat unprocessed mineral ore as a direct substitute for
+finished industrial machinery.
+
+------------------------------------------------------------
+L. COCOA AND COCOA BY-PRODUCTS
+------------------------------------------------------------
+
+Separate the following records:
+
+- Cocoa beans.
+- Cocoa butter.
+- Cocoa powder.
+- Cocoa bean shells.
+- Cocoa pod husks.
+
+Potential cocoa butter applications:
+
+- Cosmetics.
+- Personal care products.
+- Suitable pharmaceutical formulations.
+- Food manufacturing.
+
+Potential cocoa husk applications:
+
+- Agricultural soil amendments.
+- Biomass products.
+- Research into composite materials.
+- Research into carbon-based materials.
+- Other technically assessed industrial applications.
+
+Any potential automotive application must be limited to a specific
+validated component or research pathway.
+
+Do not assign cocoa products to unrelated finished goods.
+
+Apply similarly rigorous technical mapping to every remaining product
+and industrial sector in the system.
+
+============================================================
+8. IMPLEMENT MULTI-STAGE VALUE CHAIN MATCHING
+============================================================
+
+The system must understand that a raw material can be several
+processing stages away from an imported finished product.
+
+Represent relationships using:
+
+Raw Material
+→ Primary Processing
+→ Secondary Processing
+→ Intermediate Product
+→ Industrial Component
+→ Finished Product
+→ Industrial Application.
+
+EXAMPLE 1:
+
+Natural Rubber
+→ Rubber Processing
+→ Rubber Compounding
+→ Moulding and Curing
+→ Rubber Gasket
+→ Automotive Component
+→ Motor Vehicle
+
+EXAMPLE 2:
+
+Silica Sand
+→ Beneficiation
+→ Glass Manufacturing
+→ Automotive Glass Processing
+→ Windscreen
+→ Motor Vehicle
+
+EXAMPLE 3:
+
+Cassava
+→ Starch Extraction
+→ Industrial Starch
+→ Adhesive Manufacturing
+→ Packaging Application
+
+EXAMPLE 4:
+
+Limestone
+→ Grinding and Classification
+→ Industrial Calcium Carbonate
+→ Paint Manufacturing
+→ Finished Paint
+
+Each stage must include:
+
+- Required technology.
+- Required machinery.
+- Existing domestic capacity.
+- Available manufacturers.
+- Intermediate processing requirements.
+- Required technical specifications.
+- Production constraints.
+- Evidence status.
+- Commercial readiness.
+
+If a manufacturing stage is missing, identify it as an industrial
+value chain gap.
+
+Do not assume an entire value chain exists because the primary raw
+material is available locally.
+
+============================================================
+9. CORRECT THE IMPORT SUBSTITUTION SCORING METHODOLOGY
+============================================================
+
+Maintain separate analytical indicators for different purposes.
+
+INDICATOR 1 — IMPORT PRIORITY INDEX (IPI)
+
+Measures the economic significance of an imported product.
+
+Default weights:
+
+- Import Value: 45%
+- Import Frequency: 35%
+- Import Quantity: 20%
+
+This index identifies products requiring investigation.
+
+It must not determine whether a local material is technically
+compatible.
+
+INDICATOR 2 — TECHNICAL COMPATIBILITY ASSESSMENT
+
+Determines whether the proposed substitution relationship is
+technically appropriate.
+
+Use mandatory compatibility requirements and expert-reviewed
+evidence.
+
+Do not allow a weighted average to override failed mandatory
+technical requirements.
+
+INDICATOR 3 — IMPORT SUBSTITUTION POTENTIAL INDEX (ISPI)
+
+Calculate only after technical compatibility and assessment
+eligibility have been established.
+
+Proposed configurable weights:
+
+- Local Raw Material Availability: 15%
+- Domestic Production Capacity: 15%
+- Technology Availability: 15%
+- Production Cost Competitiveness: 15%
+- Import Expenditure: 10%
+- Research and Development Readiness: 10%
+- Infrastructure Readiness: 5%
+- Domestic Market Demand: 5%
+- Strategic National Importance: 5%
+- Employment Generation Potential: 5%
+
+Total: 100%
+
+Formula:
+
+ISPI = Sum of (Criterion Score × Fractional Weight)
+
+All scores must be supported by available information.
+
+Do not generate random ISPI scores.
+
+Do not automatically assign high scores to imported products based
+on import expenditure.
+
+Do not convert missing evidence into assumed positive scores.
+
+Do not present a preliminary opportunity score as a verified
+substitution rate.
+
+INDICATOR 4 — DATA COMPLETENESS SCORE
+
+Calculate the percentage of required assessment information that
+has been supplied.
+
+Display this separately from the ISPI.
+
+INDICATOR 5 — VERIFIED IMPORT SUBSTITUTION RATE
+
+Verified Replacement Quantity / Approved Baseline Import Quantity
+× 100
+
+This measures actual replacement performance and must remain
+independent of all opportunity assessment scores.
+
+============================================================
+10. IMPLEMENT STRICT SCORING ELIGIBILITY RULES
+============================================================
+
+Implement centralised assessment rules equivalent to:
+
+IF compatibilityStatus = INCOMPATIBLE:
+
+    substitutionPotentialScore = null
+    eligibleForSubstitution = false
+    recommendation = "Technically incompatible"
+
+IF compatibilityStatus = INSUFFICIENT_EVIDENCE:
+
+    substitutionPotentialScore = null
+    eligibleForSubstitution = false
+    recommendation = "Technical assessment required"
+
+IF relationshipType = RESEARCH_OPPORTUNITY:
+
+    directSubstitutionScore = null
+    eligibleForDirectSubstitution = false
+    recommendation = "Refer for research and development"
+
+IF relationshipType = INDIRECT:
+
+    directSubstitutionScore = null
+    eligibleForDirectSubstitution = false
+    recommendation = "Assess value chain contribution"
+
+IF compatibilityStatus = CONDITIONALLY_COMPATIBLE:
+
+    allowPreliminaryAssessment = true
+    allowFinalApproval = false
+    displayOutstandingRequirements = true
+
+IF compatibilityStatus = VERIFIED_COMPATIBLE
+AND all mandatory evidence is available
+AND the relationship matches the assessment scope:
+
+    calculate ISPI
+    allowManagementReview = true
+
+Use N/A for unavailable scores.
+
+Do not display unavailable scores as 0%.
+
+A score of zero and an unavailable assessment are different
+measurements.
+
+============================================================
+11. INTRODUCE SEPARATE LOCAL CONTENT ASSESSMENT
+============================================================
+
+For finished products, introduce a Local Content Assessment module.
+
+This is particularly important for:
+
+- Motor vehicles.
+- Machinery.
+- Electronics.
+- Telecommunications equipment.
+- Household appliances.
+- Electrical equipment.
+
+Capture:
+
+- Finished product.
+- Component name.
+- Component function.
+- Component quantity.
+- Component cost.
+- Imported component value.
+- Domestic value added.
+- Local manufacturing status.
+- Imported material dependency.
+- Domestic supplier.
+- Country of origin.
+- Technology availability.
+- Localisation opportunity.
+
+Calculate a configurable domestic value-added measure using a
+consistent accounting methodology.
+
+Illustrative Local Content Ratio:
+
+Domestic Value Added / Total Eligible Product Value × 100
+
+Avoid double counting locally purchased components that contain
+imported materials.
+
+Clearly distinguish:
+
+- Local assembly.
+- Local manufacturing.
+- Local component production.
+- Local raw material sourcing.
+- Domestic value addition.
+- Complete product substitution.
+
+A locally assembled vehicle must not automatically be classified
+as 100% locally manufactured.
+
+============================================================
+12. CORRECT ECONOMIC IMPACT CALCULATIONS
+============================================================
+
+Prevent exaggerated import substitution and foreign exchange
+savings figures.
+
+A raw material contributing to one component of a finished product
+must never be assigned the entire import expenditure of the
+finished product.
+
+EXAMPLE:
+
+Imported Vehicle Value = NGN 30,000,000
+Illustrative Imported Rubber Component Value = NGN 300,000
+
+If the rubber component is locally replaced, the maximum gross
+replacement value attributable to that component is NGN 300,000.
+
+It must not be reported as NGN 30,000,000.
+
+Calculate:
+
+Gross Component Replacement Value =
+Verified Component Quantity Replaced × Comparable Imported
+Component Unit Cost
+
+Net Foreign Exchange Savings =
+Avoided Foreign Currency Payments
+- Additional Imported Inputs
+- Applicable Foreign Technology Costs
+- Applicable Foreign Currency Production Requirements
+
+Prevent double counting when:
+
+- Multiple raw materials contribute to one component.
+- Multiple components contribute to one finished product.
+- Multiple programmes target the same imported product.
+- Multiple manufacturers report the same replacement transaction.
+- A domestic component is included in a locally manufactured
+  finished product.
+
+Where economic data is insufficient, display:
+
+"Insufficient evidence to estimate economic impact."
+
+============================================================
+13. CORRECT THE LOCAL ALTERNATIVES USER INTERFACE
+============================================================
+
+Redesign the Local Alternatives section within every product profile.
+
+Create the following tabs:
+
+1. Direct Product Substitutes
+2. Raw Material Alternatives
+3. Component Localisation
+4. Indirect Value Chain Contributions
+5. Research Opportunities
+6. Technical Assessment Required
+7. Rejected Relationships
+
+Each recommendation must display:
+
+- Proposed alternative.
+- Relationship type.
+- Specific industrial application.
+- Relevant component.
+- Required processing stages.
+- Technical compatibility.
+- Commercial readiness.
+- Evidence status.
+- Technical limitations.
+- Assessment score where eligible.
+- Recommended action.
+
+Implement colour-coded statuses:
+
+Green:
+Verified Compatible
+
+Amber:
+Conditionally Compatible
+
+Blue:
+Research Opportunity
+
+Purple:
+Indirect Value Chain Contribution
+
+Grey:
+Insufficient Evidence
+
+Red:
+Incompatible
+
+Include a "Why is this recommended?" button.
+
+When clicked, display a detailed explanation of:
+
+- How the material relates to the imported product.
+- Which component or function it can replace.
+- Required processing.
+- Available domestic technology.
+- Outstanding technical requirements.
+- Supporting evidence.
+- Assessment methodology.
+
+Do not display high substitution potential scores beside
+unverified or incompatible materials.
+
+============================================================
+14. INTRODUCE A TECHNICAL REVIEW AND APPROVAL WORKFLOW
+============================================================
+
+Create a dedicated Technical Compatibility Review page.
+
+Allow authorised technical officers to:
+
+- Propose a new local alternative.
+- Select the relationship type.
+- Specify the industrial application.
+- Identify required processing stages.
+- Associate relevant standards.
+- Upload technical evidence.
+- Link research findings.
+- Identify suitable manufacturers.
+- Record laboratory test results.
+- Approve or reject the relationship.
+- Provide reasons for rejection.
+- Request additional information.
+
+Workflow:
+
+Draft
+→ Submitted
+→ Technical Review
+→ Evidence Verification
+→ Approval or Rejection
+→ Eligible Assessment
+→ Programme Development
+
+Maintain an audit trail of all changes.
+
+No automatically generated relationship should be marked as
+technically verified without supporting evidence or an explicitly
+labelled simulated approval in demonstration mode.
+
+============================================================
+15. ADD A DATA QUALITY AND COMPATIBILITY DASHBOARD
+============================================================
+
+Create a new dashboard under Data Management called:
+
+"Substitution Data Quality"
+
+Display the following indicators:
+
+- Total imported products.
+- Total raw materials.
+- Total proposed relationships.
+- Technically compatible relationships.
+- Conditionally compatible relationships.
+- Indirect relationships.
+- Research opportunities.
+- Incompatible relationships.
+- Relationships awaiting verification.
+- Products without identified substitutes.
+- Products with incomplete technical profiles.
+- Duplicate relationships.
+- Invalid scoring records.
+- Overall assessment data completeness.
+
+Provide a table containing:
+
+- Imported product.
+- Proposed substitute.
+- Identified issue.
+- Severity.
+- Reason for rejection.
+- Recommended correction.
+- Assigned technical officer.
+- Resolution status.
+
+Allow users to filter, review and resolve identified problems.
+
+Include an "Audit All Relationships" button that executes the
+validation engine across the entire dataset.
+
+Include an exportable data quality report.
+
+============================================================
+16. CORRECT THE INTELLIGENT ASSISTANT
+============================================================
+
+Update the NISMS Assistant to use the same centralised compatibility
+engine and curated knowledge base.
+
+The assistant must not invent industrial relationships.
+
+When asked:
+
+"What can cocoa husks and cocoa butter be used for in used diesel
+vehicles above 2500cc?"
+
+The assistant should explain:
+
+"Cocoa husks and cocoa butter are not direct substitutes for used
+diesel vehicles. Certain cocoa-derived materials may warrant research
+for specific industrial components, subject to technical validation.
+No verified direct substitution relationship has been established."
+
+The assistant must distinguish between:
+
+- Established industrial applications.
+- Technically plausible alternatives.
+- Research opportunities.
+- Commercially proven alternatives.
+- Unsupported relationships.
+
+All recommendations must reference existing application records
+or explicitly state that sufficient evidence is unavailable.
+
+============================================================
+17. REBUILD AND MIGRATE THE DEMONSTRATION DATASET
+============================================================
+
+Correct all existing demonstration records using the new
+compatibility rules.
+
+Preserve:
+
+- Original HS Codes.
+- Original imported product descriptions.
+- Original import quantities.
+- Original import values.
+- Original import frequencies.
+- Original user-uploaded datasets.
+- Valid user-created records.
+- Existing application functionality.
+
+Rebuild:
+
+- Incorrect synthetic material relationships.
+- Incorrect product recommendations.
+- Unsupported compatibility scores.
+- Invalid substitution opportunity records.
+- Incorrect value chains.
+- Incorrect fictional manufacturer associations.
+- Incorrect research relationships.
+- Unsupported economic projections.
+
+Implement a versioned demonstration data migration.
+
+For example:
+
+DEMO_DATA_VERSION = 2
+
+When older persisted demonstration records are detected:
+
+1. Back up existing records.
+2. Identify synthetic and user-created records.
+3. Remove or correct invalid synthetic relationships.
+4. Preserve user-created records.
+5. Flag incompatible user-created relationships for review.
+6. Invalidate unsupported computed scores.
+7. Recalculate dependent indicators.
+8. Refresh dashboards and reports.
+9. Record the migration in the audit history.
+
+Do not clear all localStorage indiscriminately.
+
+Previously generated incorrect data must not reappear after
+refreshing the application or resetting demonstration data.
+
+============================================================
+18. SOFTWARE ARCHITECTURE
+============================================================
+
+Create reusable, centralised services similar to:
+
+src/
+  services/
+    compatibility/
+      technicalCompatibilityEngine.ts
+      productClassificationEngine.ts
+      materialMatchingEngine.ts
+      relationshipValidator.ts
+      valueChainValidator.ts
+      evidenceValidator.ts
+      compatibilityRules.ts
+
+    scoring/
+      importPriorityIndex.ts
+      substitutionPotentialIndex.ts
+      dataCompletenessScore.ts
+      localContentCalculator.ts
+      eligibilityRules.ts
+
+    economics/
+      substitutionImpactCalculator.ts
+      foreignExchangeSavings.ts
+      doubleCountingValidator.ts
+
+    dataQuality/
+      relationshipAudit.ts
+      dataMigration.ts
+      validationReport.ts
+
+  data/
+    knowledgeBase/
+      productClassifications.ts
+      materialProperties.ts
+      industrialApplications.ts
+      productMaterialMappings.ts
+      manufacturingProcesses.ts
+      technicalRequirements.ts
+      sectorMappings.ts
+
+  types/
+    compatibility.ts
+    substitution.ts
+    industrialRelationships.ts
+    technicalAssessment.ts
+
+Use strongly typed TypeScript interfaces and enums.
+
+All dashboards, recommendations, product profiles, reports and
+calculations must use the same shared validation and scoring services.
+
+Do not duplicate scoring logic across UI components.
+
+============================================================
+19. MANDATORY TEST CASES
+============================================================
+
+Create and execute tests for the following scenarios.
+
+TEST 1:
+Used Diesel Vehicle + Cocoa Husks
+
+Expected:
+No direct substitution.
+No direct substitution score.
+Research relationship only if supported.
+
+TEST 2:
+Used Diesel Vehicle + Cocoa Butter
+
+Expected:
+No direct substitution.
+No substitution potential score.
+
+TEST 3:
+Used Diesel Vehicle + Natural Rubber
+
+Expected:
+Indirect automotive component relationship.
+No complete vehicle substitution score.
+
+TEST 4:
+Rubber Gasket + Suitable Rubber Compound
+
+Expected:
+Potential manufacturing input.
+Technical specification validation required.
+
+TEST 5:
+Imported Rubber Gasket + Equivalent Locally Manufactured Gasket
+
+Expected:
+Direct substitution candidate.
+Eligible for scoring after technical validation.
+
+TEST 6:
+Industrial Starch + Cassava Starch
+
+Expected:
+Potential functional or direct substitution depending on the
+required grade and application.
+
+TEST 7:
+Industrial Calcium Carbonate + Limestone
+
+Expected:
+Valid production input relationship.
+Processing and quality validation required.
+
+TEST 8:
+UPS + Cocoa Husks
+
+Expected:
+No established direct relationship.
+No substitution score.
+
+TEST 9:
+Automotive Glass + Silica Sand
+
+Expected:
+Indirect raw material relationship.
+Intermediate manufacturing stages required.
+
+TEST 10:
+Imported Vehicle + Equivalent Locally Manufactured Vehicle
+
+Expected:
+Direct product substitution candidate.
+Technical and commercial equivalence assessment required.
+
+TEST 11:
+Product With No Known Local Alternative
+
+Expected:
+No technically validated local substitute identified.
+
+TEST 12:
+Product With High Import Value and Incompatible Material
+
+Expected:
+High import priority may remain.
+Substitution potential score must be unavailable.
+
+TEST 13:
+Missing Critical Technical Evidence
+
+Expected:
+Final substitution approval blocked.
+Outstanding requirements displayed.
+
+TEST 14:
+Locally Produced Component Used in a Finished Product
+
+Expected:
+Calculate attributable component replacement value.
+Do not assign the entire finished product import value.
+
+TEST 15:
+Application Reload After Data Migration
+
+Expected:
+Corrected relationships remain valid.
+Previously invalid synthetic recommendations do not reappear.
+
+Run these tests against the shared services and verify the resulting
+user interface output.
+
+============================================================
+20. FINAL ACCEPTANCE CRITERIA
+============================================================
+
+The correction is complete only when:
+
+- Every existing imported product has been audited.
+- Every proposed local raw material relationship has been validated
+  or explicitly flagged for review.
+- Random matching logic has been eliminated.
+- Technical compatibility precedes substitution scoring.
+- Incompatible materials cannot receive positive substitution scores.
+- Finished goods are distinguished from their raw material inputs.
+- Direct and indirect substitution are clearly differentiated.
+- Research opportunities are separated from validated alternatives.
+- Missing information is clearly identified.
+- Local content is assessed independently.
+- Economic benefits are calculated at the correct product or
+  component level.
+- Double counting is prevented.
+- Original import statistics remain unchanged.
+- All dependent dashboards are recalculated.
+- All reports reflect the corrected methodology.
+- Previously persisted incorrect demonstration records are migrated.
+- All mandatory test cases pass.
+- Existing functional modules continue to work.
+- The application builds without TypeScript errors.
+- No blank screens or runtime errors are introduced.
+
+============================================================
+21. IMPLEMENTATION INSTRUCTION
+============================================================
+
+Begin by inspecting the existing source code and identifying the
+root cause of incorrect product-to-material matching.
+
+Implement the corrections directly in the existing application.
+
+Do not rebuild the application from scratch.
+
+Do not simplify or remove existing functional modules.
+
+Do not provide only an explanation of the problem.
+
+Complete the actual implementation, migration, recalculation and
+testing.
+
+After implementation, provide a concise technical summary containing:
+
+1. Root cause identified.
+2. Files modified.
+3. New services created.
+4. Number of relationships audited.
+5. Number of invalid relationships corrected.
+6. Number of relationships awaiting technical review.
+7. Number of unsupported scores removed.
+8. Number of test cases passed.
+9. Remaining limitations requiring expert input.
+
+Report actual audit results only.
+
+The highest priority is technical accuracy, industrial relevance,
+scientific credibility and defensible statistical analysis suitable
+for RMRDC management and government policy formulation.

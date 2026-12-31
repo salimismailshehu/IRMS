@@ -1,0 +1,445 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  /* Typography: 2+1 institutional pairing */
+  --font-display: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-sans: "Public Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+
+  /* Unified single-hue institutional emerald ramp (Hue ~161°) */
+  --color-rmrdc-green-50: #ECF7F2;
+  --color-rmrdc-green-100: #D2ECE0;
+  --color-rmrdc-green-200: #A6D9C2;
+  --color-rmrdc-green-300: #70BF9C;
+  --color-rmrdc-green-400: #38A377;
+  --color-rmrdc-green-500: #148559;
+  --color-rmrdc-green-600: #006747;
+  --color-rmrdc-green-700: #004D36;
+  --color-rmrdc-green-800: #003A29;
+  --color-rmrdc-green-900: #00271C;
+
+  /* Unified institutional slate-navy ramp (Hue ~210°) */
+  --color-rmrdc-navy-50: #F4F6F9;
+  --color-rmrdc-navy-100: #E6EBF1;
+  --color-rmrdc-navy-200: #D1DBE6;
+  --color-rmrdc-navy-300: #AABAC9;
+  --color-rmrdc-navy-400: #778DA4;
+  --color-rmrdc-navy-500: #526A84;
+  --color-rmrdc-navy-600: #374F6B;
+  --color-rmrdc-navy-700: #223A54;
+  --color-rmrdc-navy-800: #172B4D;
+  --color-rmrdc-navy-900: #102A43;
+  --color-rmrdc-navy-950: #0A1320;
+
+  /* Unified warm gold accent ramp (Hue ~43°) */
+  --color-rmrdc-gold-100: #FAF0D1;
+  --color-rmrdc-gold-300: #EBC85F;
+  --color-rmrdc-gold-500: #D4A017;
+  --color-rmrdc-gold-700: #996E0B;
+
+  /* Legacy alias tokens preserved for compatibility */
+  --color-rmrdc-green: #006747;
+  --color-rmrdc-deep: #004D36;
+  --color-rmrdc-secondary: #148559;
+  --color-rmrdc-navy: #102A43;
+  --color-rmrdc-gold: #D4A017;
+  --color-rmrdc-bg: #F4F6F9;
+  --color-rmrdc-border: #DCE4EC;
+  --color-rmrdc-ink: #102A43;
+  --color-rmrdc-muted: #526A84;
+
+  /* Unified surface-tinted semantic shadows (never harsh generic black) */
+  --shadow-surface: 0 1px 2px rgba(16, 42, 67, 0.045), 0 1px 1px rgba(16, 42, 67, 0.03);
+  --shadow-elevated: 0 8px 24px -6px rgba(16, 42, 67, 0.11), 0 2px 6px -1px rgba(16, 42, 67, 0.05);
+  --shadow-overlay: 0 20px 44px -12px rgba(10, 19, 32, 0.24), 0 6px 14px -4px rgba(16, 42, 67, 0.10);
+  --shadow-emerald: 0 6px 18px -6px rgba(0, 77, 54, 0.36), 0 2px 4px -1px rgba(0, 77, 54, 0.16);
+  --shadow-navy: 0 8px 22px -6px rgba(10, 19, 32, 0.42), 0 2px 6px -1px rgba(10, 19, 32, 0.20);
+  --shadow-gold: 0 6px 16px -6px rgba(153, 110, 11, 0.34), 0 2px 4px -1px rgba(153, 110, 11, 0.14);
+}
+
+:root {
+  --surface-canvas: #F4F6F9;
+  --surface-card: #FFFFFF;
+  --surface-subtle: #EDF1F6;
+  --surface-hover: #E6EBF1;
+  --border-hairline: #DCE4EC;
+  --border-strong: #C2CEDB;
+  --ink-primary: #102A43;
+  --ink-secondary: #374F6B;
+  --ink-muted: #526A84;
+  --accent-primary: #006747;
+  --accent-hover: #004D36;
+  --accent-ink: #006747;
+  --accent-soft: #ECF7F2;
+  --accent-border: #A6D9C2;
+  --gold-ink: #8A6208;
+  --gold-soft: #FAF0D1;
+  --gold-border: #EBC85F;
+  --focus-ring: #006747;
+  --chart-grid: #DCE4EC;
+  --ease-out-quint: cubic-bezier(0.16, 1, 0.3, 1);
+  color-scheme: light;
+}
+
+.dark {
+  --surface-canvas: #0A1320;
+  --surface-card: #101C2E;
+  --surface-subtle: #16253B;
+  --surface-hover: #1D304A;
+  --border-hairline: #21344D;
+  --border-strong: #2E4563;
+  --ink-primary: #E8EEF5;
+  --ink-secondary: #B9C8D9;
+  --ink-muted: #8FA4BC;
+  --accent-primary: #38A377;
+  --accent-hover: #70BF9C;
+  --accent-ink: #70BF9C;
+  --accent-soft: rgba(56, 163, 119, 0.14);
+  --accent-border: rgba(112, 191, 156, 0.34);
+  --gold-ink: #EBC85F;
+  --gold-soft: rgba(212, 160, 23, 0.14);
+  --gold-border: rgba(235, 200, 95, 0.36);
+  --focus-ring: #52C596;
+  --chart-grid: rgba(143, 164, 188, 0.18);
+  --shadow-surface: 0 1px 3px rgba(4, 10, 18, 0.32);
+  --shadow-elevated: 0 10px 28px -6px rgba(4, 10, 18, 0.50), 0 2px 6px -1px rgba(0, 77, 54, 0.14);
+  --shadow-overlay: 0 24px 48px -10px rgba(2, 6, 12, 0.65), 0 4px 14px -2px rgba(0, 77, 54, 0.18);
+  --shadow-navy: 0 10px 28px -6px rgba(2, 6, 12, 0.60), 0 2px 6px -1px rgba(10, 19, 32, 0.30);
+  color-scheme: dark;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    overflow-x: clip;
+    background-color: var(--surface-canvas);
+    color: var(--ink-primary);
+  }
+
+  body {
+    overflow-x: clip;
+    min-height: 100svh;
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+    letter-spacing: -0.015em;
+  }
+
+  /* Optical weight compensation in dark mode for clean legibility */
+  .dark body {
+    letter-spacing: 0.005em;
+  }
+
+  /* Slashed zeros + tabular alignment on all code, HS IDs, metrics and monospace elements */
+  code,
+  kbd,
+  pre,
+  samp,
+  .font-mono,
+  .mono-code {
+    font-family: var(--font-mono);
+    font-variant-numeric: slashed-zero tabular-nums;
+    font-feature-settings: "zero" 1, "tnum" 1;
+  }
+
+  /* Compositor-only crisp interactive transitions (60fps target) */
+  button,
+  a,
+  select,
+  input[type="range"] {
+    transition-property: color, background-color, border-color, opacity, transform;
+    transition-timing-function: var(--ease-out-quint);
+    transition-duration: 150ms;
+  }
+
+  /* Accessible, consistent keyboard focus indicators in light and dark modes */
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible,
+  summary:focus-visible,
+  [role="button"]:focus-visible,
+  [tabindex]:not([tabindex="-1"]):focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  /* Ensure select options respect theme backgrounds cleanly */
+  select option {
+    background-color: var(--surface-card);
+    color: var(--ink-primary);
+  }
+}
+
+/* Numeric helpers */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.slashed-zero {
+  font-variant-numeric: slashed-zero tabular-nums;
+  font-feature-settings: "zero" 1, "tnum" 1;
+}
+
+/* Optical hanging punctuation for quotes, blockquotes, and executive remarks */
+.hanging-quote {
+  hanging-punctuation: first allow-end last;
+  position: relative;
+  text-wrap: pretty;
+}
+
+.hanging-quote::before {
+  content: "\201C";
+  position: absolute;
+  left: -0.58em;
+  top: -0.02em;
+  color: var(--accent-ink);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.15em;
+  line-height: inherit;
+  pointer-events: none;
+}
+
+.hanging-quote::after {
+  content: "\201D";
+  color: var(--accent-ink);
+  font-family: var(--font-display);
+  font-weight: 700;
+  margin-left: 0.06em;
+  line-height: 0;
+}
+
+/* Smooth multi-stop eased gradients (eliminates banding and harsh stops) */
+.scrim-hero-eased {
+  background: linear-gradient(
+    to top,
+    rgba(10, 19, 32, 0.94) 0%,
+    rgba(10, 19, 32, 0.86) 14%,
+    rgba(10, 19, 32, 0.72) 28%,
+    rgba(10, 19, 32, 0.54) 44%,
+    rgba(10, 19, 32, 0.36) 62%,
+    rgba(10, 19, 32, 0.22) 80%,
+    rgba(10, 19, 32, 0.14) 100%
+  );
+}
+
+.bg-brand-eased {
+  background: linear-gradient(
+    135deg,
+    #0A1F33 0%,
+    #0C2B3B 24%,
+    #083C36 52%,
+    #004D36 78%,
+    #006747 100%
+  );
+}
+
+/* Surface-tinted shadow helpers */
+.shadow-surface {
+  box-shadow: var(--shadow-surface);
+}
+.shadow-elevated {
+  box-shadow: var(--shadow-elevated);
+}
+.shadow-overlay {
+  box-shadow: var(--shadow-overlay);
+}
+.shadow-emerald {
+  box-shadow: var(--shadow-emerald);
+}
+.shadow-navy {
+  box-shadow: var(--shadow-navy);
+}
+.shadow-gold {
+  box-shadow: var(--shadow-gold);
+}
+
+/* Consistent filter control geometry */
+.filter-control {
+  height: 2rem;
+  border-radius: 0.375rem;
+  border: 1px solid var(--border-hairline);
+  background-color: var(--surface-subtle);
+  padding-inline: 0.625rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--ink-primary);
+}
+.filter-control:focus-visible {
+  border-color: var(--accent-primary);
+  background-color: var(--surface-card);
+}
+.filter-control::placeholder {
+  color: var(--ink-muted);
+}
+
+/* Responsive horizontal scroll container with clean touch momentum */
+.table-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  max-width: 100%;
+}
+
+/* Group-fade transitions so overlapping layers fade cleanly as one unit */
+.group-fade {
+  isolation: isolate;
+  animation: groupFadeIn 180ms var(--ease-out-quint) both;
+}
+
+.modal-enter {
+  isolation: isolate;
+  animation: modalRiseIn 200ms var(--ease-out-quint) both;
+}
+
+.drawer-enter {
+  isolation: isolate;
+  animation: drawerSlideIn 220ms var(--ease-out-quint) both;
+}
+
+@keyframes groupFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes modalRiseIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes drawerSlideIn {
+  from {
+    opacity: 0;
+    transform: translate3d(24px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* Subtle emerald highlight ring when the Demo Tour focuses a live page section */
+.tour-spotlight-ring {
+  outline: 2px solid #006747;
+  outline-offset: 4px;
+  border-radius: 0.5rem;
+  box-shadow: 0 0 0 6px rgba(0, 103, 71, 0.14);
+}
+.dark .tour-spotlight-ring {
+  outline-color: #52c596;
+  box-shadow: 0 0 0 6px rgba(82, 197, 150, 0.18);
+}
+
+/* Refined enterprise scrollbar */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #C2CEDB;
+  border-radius: 999px;
+}
+
+.dark ::-webkit-scrollbar-thumb {
+  background: #2E4563;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #778DA4;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* React Flow light/dark tweaks */
+.dark .react-flow__controls button {
+  background-color: #16253B;
+  border-color: #2E4563;
+  color: #E8EEF5;
+  fill: #E8EEF5;
+}
+.dark .react-flow__controls button:hover {
+  background-color: #21344D;
+}
+.dark .react-flow__attribution {
+  background: rgba(10, 19, 32, 0.78);
+  color: #8FA4BC;
+}
+
+/* Institutional Print View for Executive Board Pack */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 12mm;
+  }
+
+  body,
+  html,
+  #root {
+    background: #ffffff !important;
+    color: #102a43 !important;
+    height: auto !important;
+    overflow: visible !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  aside,
+  header,
+  .no-print {
+    display: none !important;
+  }
+
+  main {
+    overflow: visible !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    height: auto !important;
+  }
+
+  .board-pack-page {
+    box-shadow: none !important;
+    border: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    page-break-after: always;
+    break-after: page;
+  }
+
+  .board-pack-page:last-child {
+    page-break-after: auto;
+    break-after: auto;
+  }
+}
