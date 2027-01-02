@@ -563,9 +563,9 @@ export function TradeIntelligencePage({ mode }: { mode: TradeViewMode }) {
     return (
       <div className="space-y-6">
         <PageHeader
-          meta="Trade Intelligence · Priority Screening (Separate from ISPI)"
-          title="Import Priority Index (IPI)"
-          description="Percentile-ranked screening index identifying high-significance imports based on expenditure (V), transaction frequency (F), and net weight (Q)."
+          meta="Imports & Trade · Priority Screening"
+          title="Most Urgent Imports (Ranking)"
+          description="Ranks imported products by how much Nigeria spends, how often they arrive, and how much weight comes in."
           actions={
             <SecondaryButton
               icon={RotateCcw}
@@ -745,9 +745,9 @@ export function TradeIntelligencePage({ mode }: { mode: TradeViewMode }) {
     return (
       <div className="space-y-6">
         <PageHeader
-          meta="Trade Intelligence · Aggregate & Transaction Explorer"
-          title="Import Records"
-          description="Explore both aggregated 2023–2025 HS product records and individual customs declarations separately to prevent double counting."
+          meta="Imports & Trade · Full Import List"
+          title="All Import Records"
+          description="Browse combined 2023–2025 totals and individual shipment records separately so nothing gets counted twice."
           actions={
             <>
               <SecondaryButton icon={GitCompareArrows} onClick={() => navigate('/trade/compare')}>
@@ -891,9 +891,9 @@ export function TradeIntelligencePage({ mode }: { mode: TradeViewMode }) {
     return (
       <div className="space-y-6">
         <PageHeader
-          meta="Trade Intelligence · Pareto & Concentration Ranking"
+          meta="Imports & Trade · Top Rankings"
           title={labelMap.title}
-          description={`Ranking of top imported HS products by ${labelMap.unit.toLowerCase()} with cumulative Pareto share curve.`}
+          description={`See which imported products rank highest by ${labelMap.unit.toLowerCase()} and their share of the total.`}
         />
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
@@ -1045,9 +1045,9 @@ export function TradeIntelligencePage({ mode }: { mode: TradeViewMode }) {
     return (
       <div className="space-y-6">
         <PageHeader
-          meta="Trade Intelligence · Time-Series Analytics"
-          title="Import Trends"
-          description="Monthly import expenditure versus domestic output value across 2023–2026, reconciled to supplied aggregate totals."
+          meta="Imports & Trade · Changes Over Time"
+          title="Trends Over Time"
+          description="Monthly spending on imports compared with made-in-Nigeria output from 2023 to 2026."
         />
         <SectionCard title="Monthly Import Expenditure vs Domestic Substitute Value (₦ Billions)" subtitle="2023–2026 time series across all 150 monitored HS lines">
           <div className="h-[360px]">
@@ -1088,9 +1088,9 @@ export function TradeIntelligencePage({ mode }: { mode: TradeViewMode }) {
     return (
       <div className="space-y-6">
         <PageHeader
-          meta="Trade Intelligence · Vulnerability Matrix"
-          title="Import Dependency Analysis"
-          description="Concentration by origin country (HHI) and sector-level share of domestic demand satisfied through imports."
+          meta="Imports & Trade · Reliance Check"
+          title="Reliance on Imports"
+          description="Shows which supplier countries Nigeria depends on most and how much each sector still buys from abroad."
         />
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
@@ -1211,9 +1211,9 @@ export function TradeIntelligencePage({ mode }: { mode: TradeViewMode }) {
   return (
     <div className="space-y-6">
       <PageHeader
-        meta="Trade Intelligence · National Import Overview"
-        title="Import Overview"
-        description="Aggregate intelligence, HHI concentration, and strategic Value vs Frequency screening across Nigeria's top 150 monitored HS lines (2023–2025 baseline)."
+        meta="Imports & Trade · Big Picture"
+        title="Imports Summary"
+        description="A clear snapshot of Nigeria’s top 150 imported products, where they come from, and which ones deserve attention first (2023–2025 baseline)."
         actions={
           <>
             <SecondaryButton icon={GitCompareArrows} onClick={() => navigate('/trade/compare')}>

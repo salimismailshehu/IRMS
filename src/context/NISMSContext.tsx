@@ -1,12 +1,18 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import {
+  getActiveRepository,
+  loadLocalStateSync,
+  saveLocalStateSync,
+  STORAGE_KEY,
+  validateAndParseSnapshot,
+  type RepositoryAdapterInfo,
+} from '../services/repository/nismsRepository';
+import {
   DEFAULT_IPI_WEIGHTS,
   DEFAULT_ISPI_WEIGHTS,
-  DEMO_DATA_VERSION,
   generateSeedState,
   SECTORS,
 } from '../data/seedGenerator';
-import { DEMO_DATA_VERSION as MIGRATION_TARGET_VERSION, migrateStateToV2 } from '../services/dataQuality/dataMigration';
 import { evaluateCompatibility } from '../services/compatibility/technicalCompatibilityEngine';
 import { classifyProductByHS } from '../services/compatibility/productClassificationEngine';
 import { runFullRelationshipAudit } from '../services/dataQuality/relationshipAudit';
@@ -35,7 +41,6 @@ import type {
   UserRole,
 } from '../types/nisms';
 
-const STORAGE_KEY = 'rmrdc_nisms_demo_state_v1';
 
 interface ToastMessage {
   id: string;
@@ -75,6 +80,8 @@ interface NISMSContextValue {
   resetISPIWeights: () => void;
 
   // Core CRUD & Workflow Actions
+  storageAdapterInfo: RepositoryAdapterInfo;
+  importStateSnapshot: (jsonString: string) => boolean;
   resetDemoData: () => void;
   markAlertRead: (id: string) => void;
   markAllAlertsRead: () => void;
@@ -115,33 +122,14 @@ interface NISMSContextValue {
 const NISMSContext = createContext<NISMSContextValue | null>(null);
 
 function loadInitialState(): NISMSState {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw) as NISMSState;
-      if (parsed && Array.isArray(parsed.products) && parsed.products.length >= 100) {
-        if ((parsed.version || 1) < Math.max(DEMO_DATA_VERSION, MIGRATION_TARGET_VERSION)) {
-          const migrated = migrateStateToV2(parsed, generateSeedState);
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(migrated));
-          return migrated;
-        }
-        if (Array.isArray(parsed.relationships) && Array.isArray(parsed.localContentRecords)) {
-          return parsed;
-        }
-        const migrated = migrateStateToV2(parsed, generateSeedState);
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(migrated));
-        return migrated;
-      }
-    }
-  } catch {
-    // fallback cleanly to deterministic v2 seed
-  }
-  return generateSeedState();
+  return loadLocalStateSync();
 }
 
 function nowStamp() {
   return new Date().toISOString().slice(0, 19).replace('T', ' ');
 }
+
+const activeRepository = getActiveRepository();
 
 export const NISMSProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [state, setState] = useState<NISMSState>(() => loadInitialState());
@@ -160,14 +148,10 @@ export const NISMSProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     }
   }, [state.darkMode]);
 
-  // Persist to localStorage (debounced slightly)
+  // Persist through repository adapter (debounced slightly)
   useEffect(() => {
     const timer = window.setTimeout(() => {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch {
-        // Handle quota gracefully without crashing demo
-      }
+      saveLocalStateSync(state);
     }, 250);
     return () => window.clearTimeout(timer);
   }, [state]);
@@ -326,6 +310,40 @@ export const NISMSProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     setState((prev) => ({ ...prev, ispiWeights: { ...DEFAULT_ISPI_WEIGHTS } }));
     notify('ISPI weights reset to default', 'info');
   }, [notify]);
+
+  const storageAdapterInfo = useMemo(() => activeRepository.getAdapterInfo(), []);
+
+  const importStateSnapshot = useCallback(
+    (jsonString: string): boolean => {
+      try {
+        const validated = validateAndParseSnapshot(jsonString);
+        const withAudit: NISMSState = {
+          ...validated,
+          auditLogs: appendLog(
+            validated,
+            'Imported State Snapshot',
+            'Demo Settings',
+            `Restored snapshot with ${validated.products.length} products, ${validated.rawMaterials.length} raw materials, and ${validated.relationships.length} compatibility links.`,
+          ),
+        };
+        saveLocalStateSync(withAudit);
+        setState(withAudit);
+        setGlobalSearch('');
+        notify(
+          `Snapshot restored (${withAudit.products.length} products, v${withAudit.version})`,
+          'success',
+        );
+        return true;
+      } catch (err) {
+        notify(
+          err instanceof Error ? err.message : 'Invalid JSON snapshot file.',
+          'error',
+        );
+        return false;
+      }
+    },
+    [appendLog, notify],
+  );
 
   const resetDemoData = useCallback(() => {
     try {
@@ -968,6 +986,8 @@ export const NISMSProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       resetIPIWeights,
       updateISPIWeights,
       resetISPIWeights,
+      storageAdapterInfo,
+      importStateSnapshot,
       resetDemoData,
       markAlertRead,
       markAllAlertsRead,
@@ -1021,6 +1041,8 @@ export const NISMSProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       resetIPIWeights,
       updateISPIWeights,
       resetISPIWeights,
+      storageAdapterInfo,
+      importStateSnapshot,
       resetDemoData,
       markAlertRead,
       markAllAlertsRead,

@@ -83,29 +83,29 @@
 }
 
 .dark {
-  --surface-canvas: #0A1320;
-  --surface-card: #101C2E;
-  --surface-subtle: #16253B;
-  --surface-hover: #1D304A;
-  --border-hairline: #21344D;
-  --border-strong: #2E4563;
-  --ink-primary: #E8EEF5;
-  --ink-secondary: #B9C8D9;
-  --ink-muted: #8FA4BC;
-  --accent-primary: #38A377;
-  --accent-hover: #70BF9C;
-  --accent-ink: #70BF9C;
-  --accent-soft: rgba(56, 163, 119, 0.14);
-  --accent-border: rgba(112, 191, 156, 0.34);
-  --gold-ink: #EBC85F;
-  --gold-soft: rgba(212, 160, 23, 0.14);
-  --gold-border: rgba(235, 200, 95, 0.36);
+  --surface-canvas: #09121F;
+  --surface-card: #111F33;
+  --surface-subtle: #182942;
+  --surface-hover: #213654;
+  --border-hairline: #273E5C;
+  --border-strong: #375378;
+  --ink-primary: #F0F5FA;
+  --ink-secondary: #C9D6E5;
+  --ink-muted: #9DB2C9;
+  --accent-primary: #34B382;
+  --accent-hover: #6ED4AC;
+  --accent-ink: #76D1AA;
+  --accent-soft: rgba(52, 179, 130, 0.16);
+  --accent-border: rgba(118, 209, 170, 0.38);
+  --gold-ink: #F2D06B;
+  --gold-soft: rgba(212, 160, 23, 0.18);
+  --gold-border: rgba(242, 208, 107, 0.42);
   --focus-ring: #52C596;
-  --chart-grid: rgba(143, 164, 188, 0.18);
-  --shadow-surface: 0 1px 3px rgba(4, 10, 18, 0.32);
-  --shadow-elevated: 0 10px 28px -6px rgba(4, 10, 18, 0.50), 0 2px 6px -1px rgba(0, 77, 54, 0.14);
-  --shadow-overlay: 0 24px 48px -10px rgba(2, 6, 12, 0.65), 0 4px 14px -2px rgba(0, 77, 54, 0.18);
-  --shadow-navy: 0 10px 28px -6px rgba(2, 6, 12, 0.60), 0 2px 6px -1px rgba(10, 19, 32, 0.30);
+  --chart-grid: rgba(157, 178, 201, 0.22);
+  --shadow-surface: 0 1px 3px rgba(4, 10, 18, 0.42);
+  --shadow-elevated: 0 10px 28px -6px rgba(4, 10, 18, 0.58), 0 2px 6px -1px rgba(0, 77, 54, 0.16);
+  --shadow-overlay: 0 24px 48px -10px rgba(2, 6, 12, 0.72), 0 4px 14px -2px rgba(0, 77, 54, 0.20);
+  --shadow-navy: 0 10px 28px -6px rgba(2, 6, 12, 0.65), 0 2px 6px -1px rgba(10, 19, 32, 0.34);
   color-scheme: dark;
 }
 
@@ -395,7 +395,27 @@
 }
 .dark .react-flow__attribution {
   background: rgba(10, 19, 32, 0.78);
-  color: #8FA4BC;
+  color: #9DB2C9;
+}
+
+/* Crisp dark/light theme Recharts tooltips and legends */
+.recharts-default-tooltip {
+  background-color: var(--surface-card) !important;
+  border: 1px solid var(--border-hairline) !important;
+  border-radius: 6px !important;
+  box-shadow: var(--shadow-elevated) !important;
+  color: var(--ink-primary) !important;
+}
+.recharts-tooltip-label {
+  color: var(--ink-primary) !important;
+  font-weight: 600 !important;
+  margin-bottom: 2px !important;
+}
+.recharts-tooltip-item {
+  color: var(--ink-secondary) !important;
+}
+.recharts-legend-item-text {
+  color: var(--ink-secondary) !important;
 }
 
 /* Institutional Print View for Executive Board Pack */

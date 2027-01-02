@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowRight, Compass, FlaskConical, Factory, Layers, Moon, Sun } from 'lucide-react';
+import { ArrowRight, Compass, FlaskConical, Factory, HelpCircle, Layers, Moon, Sun } from 'lucide-react';
 import { useNISMS } from '../context/NISMSContext';
 import { TOUR_STEPS } from '../components/LeadershipTour';
 import {
@@ -55,45 +55,47 @@ function ResilientImage({
 const LIFECYCLE_STAGES = [
   {
     num: '01',
-    title: 'Import Data & IPI Screening',
-    desc: 'Aggregate HS 10-digit trade records with segregated customs declarations and weighted percentile ranking across value, frequency, and weight.',
+    title: 'Find the Biggest Imports',
+    desc: 'Track what Nigeria brings in each year and rank products by spending, how often they arrive, and shipment weight.',
     link: '/trade/ipi',
-    cta: 'Open IPI Engine',
+    cta: 'See Priority Ranking',
   },
   {
     num: '02',
-    title: 'Local Feedstock Matching',
-    desc: 'Map mineral, agricultural, and industrial waste substitutes across all 36 states and the FCT with explicit verification status tracking.',
+    title: 'Find Local Raw Materials',
+    desc: 'Match imported products to local minerals, crops, and recycled inputs across all 36 states and the FCT.',
     link: '/raw-materials/map',
-    cta: 'Open Resource Map',
+    cta: 'Open Nigeria Map',
   },
   {
     num: '03',
-    title: 'ISPI Feasibility & Approval',
-    desc: 'Score candidate opportunities against 10 weighted technical, commercial, and infrastructure criteria before programme endorsement.',
+    title: 'Check If It Can Work',
+    desc: 'Score each local idea across 10 practical checks—materials, factories, cost, and readiness—before backing it.',
     link: '/substitution/ispi',
-    cta: 'Launch ISPI Engine',
+    cta: 'Open Feasibility Score',
   },
   {
     num: '04',
-    title: 'Programme Execution & M&E',
-    desc: 'Track active substitution programmes, manufacturer capacity utilisation, milestone progress, and delayed intervention alerts.',
+    title: 'Run Projects & Track Progress',
+    desc: 'Follow active programmes, factory capacity, key milestones, and any delayed tasks that need attention.',
     link: '/programmes',
     cta: 'View Programmes',
   },
   {
     num: '05',
-    title: 'Economic Impact & Board Packs',
-    desc: 'Model FX savings, domestic value addition, and job creation—and export meeting-ready A4 board packs directly to print or PDF.',
+    title: 'Measure Savings & Print Reports',
+    desc: 'Estimate foreign currency saved, made-in-Nigeria value, and jobs—then print a ready-to-share meeting PDF.',
     link: '/reports/board-pack',
-    cta: 'Open Board Pack',
+    cta: 'Open Meeting Report',
   },
 ];
 
 export function LandingPage({
   onOpenTour,
+  onOpenHelp,
 }: {
   onOpenTour?: (startStep?: number, screen?: 'welcome' | 'step') => void;
+  onOpenHelp?: () => void;
 }) {
   const { state, toggleDarkMode } = useNISMS();
   const navigate = useNavigate();
@@ -203,7 +205,7 @@ export function LandingPage({
               Import Reduction Management System
             </h1>
             <p className="mt-4 max-w-2xl text-[15px] leading-relaxed text-[#E6EBF1] sm:text-base">
-              A centralised intelligence workspace connecting Nigeria’s import expenditure, local raw material reserves, domestic manufacturing capacity, R&amp;D readiness, and verified foreign exchange savings.
+              One simple workspace connecting what Nigeria spends on imports, which local raw materials we have, which factories can make them, and how much foreign currency we can save.
             </p>
             <div className="mt-7 flex flex-wrap items-center gap-3 sm:gap-4">
               <button
@@ -211,7 +213,7 @@ export function LandingPage({
                 onClick={() => navigate('/dashboard')}
                 className="inline-flex h-11 items-center gap-2 rounded-md bg-[#006747] px-6 text-sm font-semibold text-white whitespace-nowrap shrink-0 shadow-emerald hover:bg-[#004D36]"
               >
-                Launch Executive Dashboard
+                Open Dashboard
                 <ArrowRight className="h-4 w-4 shrink-0" />
               </button>
               <button
@@ -226,7 +228,7 @@ export function LandingPage({
                 to="/reports/board-pack"
                 className="inline-flex h-11 items-center px-1 text-sm font-medium text-white underline underline-offset-4 hover:opacity-80 whitespace-nowrap shrink-0"
               >
-                Executive Board Pack
+                Meeting Report (PDF)
               </Link>
             </div>
           </div>
@@ -238,22 +240,22 @@ export function LandingPage({
         <div className="mx-auto grid max-w-[1280px] grid-cols-2 divide-y divide-[var(--border-hairline)] sm:grid-cols-4 sm:divide-x sm:divide-y-0">
           {[
             {
-              label: 'Monitored Import Spend',
+              label: 'Total Import Spending',
               value: formatCompactNGN(totalNGN),
-              sub: `${formatCompactUSD(totalUSD)} · 2023–2025 baseline`,
+              sub: `${formatCompactUSD(totalUSD)} · 2023–2025 total`,
             },
             {
-              label: 'HS 10-Digit Lines Tracked',
+              label: 'Imported Products Tracked',
               value: String(state.products.length),
-              sub: `6 supplied verbatim · ${state.products.length - 6} simulated`,
+              sub: `6 exact records · ${state.products.length - 6} demo items`,
             },
             {
-              label: 'Feedstocks & Manufacturers',
+              label: 'Local Materials & Factories',
               value: `${state.rawMaterials.length} / ${state.manufacturers.length}`,
-              sub: 'Mapped across 36 states and FCT',
+              sub: 'Across all 36 states and FCT',
             },
             {
-              label: 'Verified FX Savings (Demo)',
+              label: 'Verified Savings (Demo)',
               value: formatCompactUSD(totalVerFx),
               sub: `${state.programmes.length} active programmes`,
             },
@@ -276,20 +278,20 @@ export function LandingPage({
         <div className="flex flex-col justify-between gap-4 border-b border-[var(--border-hairline)] pb-6 md:flex-row md:items-end">
           <div className="max-w-2xl">
             <p className="text-xs font-semibold text-[var(--accent-ink)]">
-              Integrated Intelligence Modules
+              How the Platform Works
             </p>
             <h2
               className="mt-1.5 font-display text-2xl font-bold tracking-tight text-[var(--ink-primary)] sm:text-3xl"
               style={{ textWrap: 'balance' }}
             >
-              One analytical backbone from customs clearance to domestic plant output.
+              From what Nigeria imports to what we can make at home.
             </h2>
           </div>
           <Link
             to="/trade/compare"
             className="text-sm font-semibold text-[var(--accent-ink)] hover:underline underline-offset-4 whitespace-nowrap shrink-0"
           >
-            Compare HS products side by side →
+            Compare products side by side →
           </Link>
         </div>
 
@@ -308,21 +310,21 @@ export function LandingPage({
             <div className="flex flex-1 flex-col justify-between p-6">
               <div>
                 <p className="text-xs font-medium text-[var(--ink-muted)]">
-                  01 · Trade &amp; Industrial Capacity
+                  01 · Imports &amp; Local Factories
                 </p>
                 <h3 className="mt-1.5 font-display text-xl font-bold text-[var(--ink-primary)]">
-                  Spot high-value import hotspots and idle domestic capacity
+                  Spot the biggest import bills and unused factory space
                 </h3>
                 <p className="mt-2 max-w-[65ch] text-sm leading-relaxed text-[var(--ink-secondary)]">
-                  Examine HHI concentration across products and origin countries, plot value against clearance frequency in the strategic quadrant matrix, drill into any HS line instantly, and compare up to four products side by side.
+                  See which products and countries Nigeria relies on most, click any item for full details, and compare up to four products side by side.
                 </p>
               </div>
               <div className="mt-5 flex flex-wrap items-center gap-5 text-xs font-semibold text-[var(--accent-ink)]">
                 <Link to="/trade/overview" className="whitespace-nowrap shrink-0 hover:underline underline-offset-4">
-                  Explore Trade Intelligence →
+                  Explore Imports →
                 </Link>
                 <Link to="/industrial/capacity" className="whitespace-nowrap shrink-0 hover:underline underline-offset-4">
-                  View Plant Capacity →
+                  View Factory Capacity →
                 </Link>
               </div>
             </div>
@@ -342,20 +344,20 @@ export function LandingPage({
               </div>
               <div className="p-5">
                 <p className="text-xs font-medium text-[var(--ink-muted)]">
-                  02 · Raw Materials &amp; Alternatives
+                  02 · Local Raw Materials
                 </p>
                 <h3 className="mt-1 font-display text-lg font-bold text-[var(--ink-primary)]">
-                  Map verified local feedstocks nationwide
+                  See what Nigeria already has in every state
                 </h3>
                 <p className="mt-1.5 text-sm leading-relaxed text-[var(--ink-secondary)]">
-                  Browse {state.rawMaterials.length} mineral, agricultural, and petrochemical inputs linked directly to imported products, state deposits, and interactive value chains.
+                  Browse {state.rawMaterials.length} mineral, farm, and industrial materials linked to imported products and mapped across Nigeria.
                 </p>
                 <div className="mt-4 flex flex-wrap items-center gap-4 text-xs font-semibold text-[var(--accent-ink)]">
                   <Link to="/raw-materials/map" className="whitespace-nowrap shrink-0 hover:underline underline-offset-4">
-                    Resource Map →
+                    Nigeria Map →
                   </Link>
                   <Link to="/raw-materials/value-chain" className="whitespace-nowrap shrink-0 hover:underline underline-offset-4">
-                    Value Chains →
+                    Supply Chains →
                   </Link>
                 </div>
               </div>
@@ -367,26 +369,26 @@ export function LandingPage({
                   src={LAB_IMG}
                   alt="Nigerian research scientists examining mineral samples in a laboratory"
                   className="h-full w-full transform-gpu object-cover transition-transform duration-200 ease-out hover:scale-[1.02]"
-                  fallbackLabel="Research & ISPI Feasibility"
+                  fallbackLabel="Research & Local Readiness"
                   FallbackIcon={FlaskConical}
                 />
               </div>
               <div className="p-5">
                 <p className="text-xs font-medium text-[var(--ink-muted)]">
-                  03 · R&amp;D &amp; Feasibility Scoring
+                  03 · Research &amp; Readiness
                 </p>
                 <h3 className="mt-1 font-display text-lg font-bold text-[var(--ink-primary)]">
-                  Link TRL readiness to investment decisions
+                  Check which ideas are ready for factories
                 </h3>
                 <p className="mt-1.5 text-sm leading-relaxed text-[var(--ink-secondary)]">
-                  Evaluate substitution candidates using the 10-criterion ISPI scoring model alongside laboratory TRL 1–9 commercialisation status.
+                  See how ready each local option is—from early lab tests to full factory production—using clear 10-point feasibility scores.
                 </p>
                 <div className="mt-4 flex flex-wrap items-center gap-4 text-xs font-semibold text-[var(--accent-ink)]">
                   <Link to="/substitution/ispi" className="whitespace-nowrap shrink-0 hover:underline underline-offset-4">
-                    ISPI Engine →
+                    Feasibility Scores →
                   </Link>
                   <Link to="/research/trl" className="whitespace-nowrap shrink-0 hover:underline underline-offset-4">
-                    TRL Pipeline →
+                    Readiness Ladder →
                   </Link>
                 </div>
               </div>
@@ -404,13 +406,13 @@ export function LandingPage({
           <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
             <div className="max-w-2xl">
               <p className="text-xs font-semibold text-[var(--accent-ink)]">
-                Auditable Baseline Reference
+                Starting Reference Data
               </p>
               <h2 className="mt-1.5 font-display text-2xl font-bold tracking-tight text-[var(--ink-primary)]">
-                Six supplied 2023–2025 HS records preserved verbatim
+                Six official 2023–2025 import records kept exact
               </h2>
               <p className="mt-2 text-sm leading-relaxed text-[var(--ink-secondary)]">
-                All monthly and annual disaggregations reconcile strictly to these combined baseline totals. Click any HS code to open its 360-degree product profile inside IRMS.
+                Monthly and yearly charts always add up to these exact totals. Click any customs code (HS) to open its full product page.
               </p>
             </div>
             <Link
@@ -483,10 +485,10 @@ export function LandingPage({
       <section id="lifecycle" className="mx-auto max-w-[1280px] px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
         <div className="max-w-2xl">
           <p className="text-xs font-semibold text-[var(--accent-ink)]">
-            End-to-End Governance
+            Step-by-Step Process
           </p>
           <h2 className="mt-1.5 font-display text-2xl font-bold tracking-tight text-[var(--ink-primary)] sm:text-3xl">
-            Structured around the full substitution lifecycle
+            Five simple steps from data to local production
           </h2>
         </div>
 
@@ -533,14 +535,24 @@ export function LandingPage({
                 New to the platform? Launch the guided tour for short explanations, real examples, and live page highlights—or jump directly to any topic below.
               </p>
             </div>
-            <button
-              type="button"
-              onClick={() => onOpenTour?.(0, 'welcome')}
-              className="inline-flex h-10 items-center gap-2 rounded-md bg-[#006747] px-5 text-xs font-semibold text-white whitespace-nowrap shrink-0 shadow-surface transition-colors hover:bg-[#004D36] hover:shadow-emerald"
-            >
-              <Compass className="h-4 w-4 shrink-0" />
-              Start Interactive Tour
-            </button>
+            <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+              <button
+                type="button"
+                onClick={() => onOpenHelp?.()}
+                className="inline-flex h-10 items-center gap-1.5 rounded-md border border-[var(--border-hairline)] bg-[var(--surface-card)] px-4 text-xs font-semibold text-[var(--ink-primary)] whitespace-nowrap shrink-0 transition-colors hover:bg-[var(--surface-subtle)]"
+              >
+                <HelpCircle className="h-4 w-4 shrink-0 text-[#006747] dark:text-[#70BF9C]" />
+                Tips &amp; Glossary
+              </button>
+              <button
+                type="button"
+                onClick={() => onOpenTour?.(0, 'welcome')}
+                className="inline-flex h-10 items-center gap-2 rounded-md bg-[#006747] px-5 text-xs font-semibold text-white whitespace-nowrap shrink-0 shadow-surface transition-colors hover:bg-[#004D36] hover:shadow-emerald"
+              >
+                <Compass className="h-4 w-4 shrink-0" />
+                Start Interactive Tour
+              </button>
+            </div>
           </div>
 
           <div className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">

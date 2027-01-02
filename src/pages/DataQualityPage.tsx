@@ -134,16 +134,16 @@ export function DataQualityPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        meta="Data Management · Compatibility & Integrity Governance"
-        title="Substitution Data Quality"
-        description="System-wide audit of product classifications, material compatibility, evidence readiness, duplicates, value chain gaps, and score eligibility."
+        meta="Data & Uploads · Automatic Checks"
+        title="Data Health Check"
+        description="Automatically finds links waiting for review, products without a proven local match yet, and any blocked errors."
         actions={
           <>
             <SecondaryButton icon={Download} onClick={handleExportPDF}>
-              Export Audit PDF
+              Download Report (PDF)
             </SecondaryButton>
             <PrimaryButton icon={RefreshCw} onClick={auditAllRelationships}>
-              Audit All Relationships
+              Run Health Check
             </PrimaryButton>
           </>
         }
@@ -169,7 +169,7 @@ export function DataQualityPage() {
 
       {/* Migration History Notice */}
       {state.migrationLog.length > 0 && (
-        <SectionCard title="Versioned Data Migration History">
+        <SectionCard title="Recent Data Updates">
           <div className="space-y-2 text-xs">
             {state.migrationLog.map((m, idx) => (
               <div

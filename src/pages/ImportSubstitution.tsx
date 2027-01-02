@@ -179,9 +179,9 @@ export function ImportSubstitutionPage({
     return (
       <div className="space-y-6">
         <PageHeader
-          meta="Import Substitution · Assessment Governance"
-          title="Assessment Configuration (ISPI Criteria Weights)"
-          description="Updated default weights (15/15/15/15/10/10/5/5/5/5) ensure technical readiness and cost competitiveness take precedence over raw import value."
+          meta="Local Alternatives · Scoring Rules"
+          title="Scoring Weights Setup"
+          description="Adjust how much each factor counts when scoring whether a product can realistically be made in Nigeria."
           actions={
             <SecondaryButton
               icon={RotateCcw}
@@ -258,9 +258,9 @@ export function ImportSubstitutionPage({
     return (
       <div className="space-y-6">
         <PageHeader
-          meta="Import Substitution · Compatibility-Gated ISPI Engine"
-          title="Import Substitution Potential Index (ISPI)"
-          description="Technical compatibility runs strictly before ISPI scoring. Incompatible, indirect, research, and insufficient-evidence records show N/A."
+          meta="Local Alternatives · Feasibility Check"
+          title="Readiness to Make Locally (Score)"
+          description="We check whether a local raw material actually works before giving a score. Unverified or mismatched items show N/A."
           actions={
             <select
               value={selectedOpp.id}
@@ -484,9 +484,9 @@ export function ImportSubstitutionPage({
   return (
     <div className="space-y-6">
       <PageHeader
-        meta="Import Substitution · Curated & Compatibility-Gated Portfolio"
-        title={view === 'priority' ? 'Priority Opportunities' : 'Opportunity Assessment'}
-        description="Opportunities are generated strictly from validated knowledge-base relationships. Non-eligible items show N/A and exclude full finished-product values."
+        meta="Local Alternatives · Reviewed Options"
+        title={view === 'priority' ? 'Top Ready Options' : 'Local Options Review'}
+        description="Every option comes from checked local material links. Unverified items show N/A so savings estimates stay realistic."
         actions={
           <>
             <SecondaryButton onClick={() => navigate('/substitution/review')}>Technical Review</SecondaryButton>

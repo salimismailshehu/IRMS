@@ -5,6 +5,7 @@ import {
   AlertCircle,
   Briefcase,
   CheckCircle2,
+  Copy,
   DollarSign,
   Download,
   Factory,
@@ -274,26 +275,165 @@ export function ExecutiveDashboard() {
     notify('Executive PDF brief downloaded');
   };
 
+  const topExposureItem = useMemo(() => {
+    const sorted = [...filteredProducts]
+      .map((p) => ({
+        product: p,
+        valueNGN: computeProductPeriodTotals(p, filters).valueNGN,
+      }))
+      .sort((a, b) => b.valueNGN - a.valueNGN);
+    return sorted[0] ?? null;
+  }, [filteredProducts, filters]);
+
+  const delayedProjectCount = filteredProjects.filter((p) => p.status === 'Delayed').length;
+  const unreadCriticalAlerts = state.alerts.filter(
+    (a) => !a.read && (a.severity === 'Critical' || a.severity === 'Warning'),
+  ).length;
+  const topReadyOpp = topOpportunities[0] ?? null;
+  const fxCapturePct = totalEstFx > 0 ? Math.min(100, (totalVerFx / totalEstFx) * 100) : 0;
+
+  const handleCopyBriefing = () => {
+    const periodLabel = filters.year === 'ALL' ? '2023–2025 Combined Baseline' : `FY ${filters.year}`;
+    const summaryText = [
+      `RMRDC IRMS Executive Briefing (${periodLabel})`,
+      `• Import Exposure: ${formatCompactNGN(periodTotals.valNGN)} (${formatCompactUSD(periodTotals.valUSD)}) across ${filteredProducts.length} monitored HS products${topExposureItem ? `; largest line: ${topExposureItem.product.name} (HS ${topExposureItem.product.hsCode})` : ''}.`,
+      `• Substitution Progress: ${formatPct(avgSubRate)} average rate achieved; ${formatCompactUSD(totalVerFx)} verified of ${formatCompactUSD(totalEstFx)} estimated annual FX savings (${formatPct(fxCapturePct)} capture).`,
+      `• Top Eligible Opportunity: ${topReadyOpp ? `${topReadyOpp.opp.productName} via ${topReadyOpp.opp.rawMaterialName} (ISPI ${formatScoreOrNA(topReadyOpp.ispi.totalScore)}, ${topReadyOpp.ispi.classification})` : 'None scored in active filter scope'}.`,
+      `• Governance Attention: ${delayedProjectCount} delayed project(s), ${unreadCriticalAlerts} unread priority alert(s).`,
+    ].join('\n');
+    if (navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(summaryText).then(
+        () => notify('Executive briefing summary copied to clipboard'),
+        () => notify('Could not access clipboard in this browser context', 'warning'),
+      );
+    } else {
+      notify('Clipboard API unavailable in this browser context', 'warning');
+    }
+  };
+
   return (
     <div className="space-y-6">
       <PageHeader
-        meta="Raw Materials Research and Development Council · National Intelligence Overview"
-        title="Executive Dashboard"
-        description="Centralised view of Nigeria's import expenditure, domestic production capacity, raw material alternatives, and import substitution programme performance."
+        meta="RMRDC Nigeria · National Overview"
+        title="Nigeria Imports & Local Production Overview"
+        description="See what Nigeria spends on imports, which local raw materials we have, how local factories are performing, and where we can save foreign currency."
         actions={
           <>
             <SecondaryButton icon={RotateCcw} onClick={resetFilters}>
               Reset Filters
             </SecondaryButton>
             <SecondaryButton icon={FileText} onClick={() => navigate('/reports/board-pack')}>
-              Executive Board Pack
+              Meeting Report (PDF)
             </SecondaryButton>
             <PrimaryButton icon={Download} onClick={handleExportBrief}>
-              Export Executive Brief
+              Download Summary
             </PrimaryButton>
           </>
         }
       />
+
+      {/* Executive Briefing Narrative Strip */}
+      <section
+        aria-label="Director-General Executive Briefing"
+        className="rounded-lg border border-[var(--accent-border)] bg-[var(--surface-card)] shadow-surface"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-hairline)] bg-[var(--accent-soft)] px-4 py-2.5">
+          <div className="flex items-center gap-2 text-xs font-semibold text-[var(--accent-ink)]">
+            <span className="h-2 w-2 rounded-full bg-[var(--accent-primary)]" aria-hidden="true" />
+            Executive Briefing Summary
+            <span className="hidden font-normal text-[var(--ink-secondary)] sm:inline">
+              · Decision-ready synthesis for {filters.year === 'ALL' ? '2023–2025 Baseline' : `FY ${filters.year}`}
+              {selectedSector ? ` · ${selectedSector.name}` : ''}
+              {filters.stateCode !== 'ALL'
+                ? ` · ${NIGERIA_STATES.find((s) => s.code === filters.stateCode)?.name ?? filters.stateCode}`
+                : ''}
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={handleCopyBriefing}
+            className="inline-flex h-7 items-center gap-1.5 rounded border border-[var(--border-hairline)] bg-[var(--surface-card)] px-2.5 text-[11px] font-semibold text-[var(--ink-primary)] hover:border-[var(--accent-primary)]"
+          >
+            <Copy className="h-3 w-3 text-[var(--accent-ink)]" />
+            Copy Briefing
+          </button>
+        </div>
+
+        <div className="grid grid-cols-1 divide-y divide-[var(--border-hairline)] md:grid-cols-2 md:divide-y-0 lg:grid-cols-4 lg:divide-x">
+          <button
+            type="button"
+            onClick={() => topExposureItem && navigate(`/products/${topExposureItem.product.id}`)}
+            className="p-4 text-left hover:bg-[var(--surface-subtle)]/70"
+          >
+            <div className="text-[11px] font-semibold uppercase tracking-wide text-[var(--ink-muted)]">
+              1. Headline Exposure
+            </div>
+            <div className="mt-1 font-mono text-base font-bold text-[var(--ink-primary)] slashed-zero">
+              {formatCompactNGN(periodTotals.valNGN)}
+            </div>
+            <p className="mt-1 line-clamp-2 text-xs leading-snug text-[var(--ink-secondary)]">
+              {topExposureItem
+                ? `Led by ${topExposureItem.product.name} (HS ${topExposureItem.product.hsCode}).`
+                : 'No matching HS products in current filter scope.'}
+            </p>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => navigate('/impact/fx')}
+            className="p-4 text-left hover:bg-[var(--surface-subtle)]/70 md:border-l md:border-[var(--border-hairline)] lg:border-l-0"
+          >
+            <div className="text-[11px] font-semibold uppercase tracking-wide text-[var(--ink-muted)]">
+              2. Verified FX Capture
+            </div>
+            <div className="mt-1 font-mono text-base font-bold text-[var(--accent-ink)] slashed-zero">
+              {formatCompactUSD(totalVerFx)}{' '}
+              <span className="text-xs font-medium text-[var(--ink-muted)]">
+                ({formatPct(fxCapturePct)})
+              </span>
+            </div>
+            <p className="mt-1 line-clamp-2 text-xs leading-snug text-[var(--ink-secondary)]">
+              Verified against {formatCompactUSD(totalEstFx)} estimated annual FX savings target.
+            </p>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => topReadyOpp && navigate(`/substitution/ispi?opp=${topReadyOpp.opp.id}`)}
+            className="p-4 text-left hover:bg-[var(--surface-subtle)]/70 md:border-t md:border-[var(--border-hairline)] lg:border-t-0"
+          >
+            <div className="text-[11px] font-semibold uppercase tracking-wide text-[var(--ink-muted)]">
+              3. Lead Actionable Opportunity
+            </div>
+            <div className="mt-1 font-mono text-base font-bold text-[var(--ink-primary)] slashed-zero">
+              {topReadyOpp ? `ISPI ${formatScoreOrNA(topReadyOpp.ispi.totalScore)}` : 'None'}
+            </div>
+            <p className="mt-1 line-clamp-2 text-xs leading-snug text-[var(--ink-secondary)]">
+              {topReadyOpp
+                ? `${topReadyOpp.opp.productName} via ${topReadyOpp.opp.rawMaterialName}.`
+                : 'No eligible scored opportunities in this sector filter.'}
+            </p>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => navigate('/overview/alerts')}
+            className="p-4 text-left hover:bg-[var(--surface-subtle)]/70 md:border-l md:border-t md:border-[var(--border-hairline)] lg:border-l-0 lg:border-t-0"
+          >
+            <div className="text-[11px] font-semibold uppercase tracking-wide text-[var(--ink-muted)]">
+              4. Governance Attention
+            </div>
+            <div className={`mt-1 font-mono text-base font-bold slashed-zero ${delayedProjectCount > 0 || unreadCriticalAlerts > 0 ? 'text-[var(--gold-ink)]' : 'text-[var(--accent-ink)]'}`}>
+              {delayedProjectCount} delayed · {unreadCriticalAlerts} alerts
+            </div>
+            <p className="mt-1 line-clamp-2 text-xs leading-snug text-[var(--ink-secondary)]">
+              {delayedProjectCount > 0
+                ? 'Requires senior management follow-up in Projects & Alerts.'
+                : 'Portfolio execution steady with no delayed interventions.'}
+            </p>
+          </button>
+        </div>
+      </section>
 
       {/* Global Filter Toolbar */}
       <div
@@ -425,134 +565,157 @@ export function ExecutiveDashboard() {
         />
       </div>
 
-      {/* 12 Executive KPI Cards */}
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard
-          label="Total Import Value"
-          value={formatCompactNGN(periodTotals.valNGN)}
-          delta="+4.2%"
-          deltaPositiveGood={false}
-          subtext={formatCompactUSD(periodTotals.valUSD)}
-          icon={DollarSign}
-          tooltip="Combined import expenditure across filtered HS records (includes 6 verbatim supplied 2023–2025 baseline products)."
-          sparkline={annualTrendData.map((d) => d.importsNGNB)}
-          onClick={() => navigate('/trade/value')}
-        />
-        <StatCard
-          label="Total Import Quantity"
-          value={formatCompactQty(periodTotals.qtyKG)}
-          delta="-2.1%"
-          deltaPositiveGood={false}
-          subtext="Metric weight"
-          icon={Scale}
-          tooltip="Cumulative net import weight converted from kilograms."
-          sparkline={[42, 45, 43, 41, 39, 38]}
-          onClick={() => navigate('/trade/quantity')}
-        />
-        <StatCard
-          label="Total Products Monitored"
-          value={formatNumber(filteredProducts.length)}
-          delta={`+${state.products.filter((p) => p.provenance === 'Supplied Historical Record').length} ref`}
-          subtext="HS 10-digit items"
-          icon={Package}
-          tooltip="Active imported product lines monitored under the current filter scope."
-          onClick={() => navigate('/products')}
-        />
-        <StatCard
-          label="Total Import Frequency"
-          value={formatNumber(periodTotals.freq)}
-          delta="+3.6%"
-          deltaPositiveGood={false}
-          subtext="Clearance events"
-          icon={Repeat}
-          tooltip="Total recorded import declaration events across the reporting window."
-          sparkline={[28, 31, 30, 33, 35, 34]}
-          onClick={() => navigate('/trade/frequency')}
-        />
-        <StatCard
-          label="Substitution Opportunities"
-          value={formatNumber(state.opportunities.length)}
-          delta="+6 new"
-          subtext="ISPI scored"
-          icon={Target}
-          tooltip="Assessed product-to-local-material substitution candidates."
-          onClick={() => navigate('/substitution/opportunities')}
-        />
-        <StatCard
-          label="Active Programmes"
-          value={formatNumber(filteredProgrammes.filter((p) => p.status === 'Ongoing').length)}
-          delta={`${filteredProgrammes.length} total`}
-          subtext="Portfolio count"
-          icon={Briefcase}
-          tooltip="Ongoing national import substitution programmes managed under IRMS."
-          onClick={() => navigate('/programmes')}
-        />
-        <StatCard
-          label="Verified Substitution Rate"
-          value={formatPct(avgSubRate)}
-          delta="+5.8 pts"
-          subtext="Avg. across portfolio"
-          icon={CheckCircle2}
-          tooltip="Mean verified domestic share achieved across filtered programmes (demo data)."
-          sparkline={[18, 22, 26, 30, 34, 38]}
-          onClick={() => navigate('/monitoring/tracking')}
-        />
-        <StatCard
-          label="Estimated FX Savings"
-          value={formatCompactUSD(totalEstFx)}
-          delta="+11.4%"
-          subtext="Annual target"
-          icon={TrendingUp}
-          tooltip="Projected annual foreign exchange outflow displaced at target substitution rates."
-          onClick={() => navigate('/impact/fx')}
-        />
-        <StatCard
-          label="Verified FX Savings"
-          value={formatCompactUSD(totalVerFx)}
-          delta="+9.2%"
-          subtext="Confirmed demo"
-          icon={DollarSign}
-          tooltip="Cumulative verified annual FX savings from operational local production."
-          sparkline={[12, 18, 25, 33, 41, 48]}
-          onClick={() => navigate('/monitoring/verification')}
-        />
-        <StatCard
-          label="Domestic Production Growth"
-          value="+14.6%"
-          delta="+2.3 pts YoY"
-          subtext="2025 vs 2024"
-          icon={Activity}
-          tooltip="Year-on-year growth in domestic substitute output value across tracked lines."
-          sparkline={annualTrendData.map((d) => d.domesticNGNB)}
-          onClick={() => navigate('/industrial/domestic')}
-        />
-        <StatCard
-          label="Participating Manufacturers"
-          value={formatNumber(filteredManufacturers.length)}
-          delta="37 states"
-          subtext="Registered plants"
-          icon={Factory}
-          tooltip="Fictional demonstration manufacturers profiled for capacity and local material sourcing."
-          onClick={() => navigate('/industrial/manufacturers')}
-        />
-        <StatCard
-          label="Active Intervention Projects"
-          value={formatNumber(filteredProjects.filter((p) => p.status === 'Ongoing').length)}
-          delta={`${filteredProjects.filter((p) => p.status === 'Delayed').length} delayed`}
-          deltaPositiveGood={false}
-          subtext={`${filteredProjects.length} total`}
-          icon={FolderKanban}
-          tooltip="Ongoing industrial intervention projects across states and sectors."
-          onClick={() => navigate('/projects')}
-        />
+      {/* 12 Executive KPI Cards — Grouped for Executive Scannability */}
+      <div className="space-y-4">
+        <div>
+          <div className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-[var(--ink-muted)]">
+            Import Exposure & Trade Volume
+          </div>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <StatCard
+              label="Total Import Value"
+              value={formatCompactNGN(periodTotals.valNGN)}
+              delta="+4.2%"
+              deltaPositiveGood={false}
+              subtext={formatCompactUSD(periodTotals.valUSD)}
+              icon={DollarSign}
+              tooltip="Combined import expenditure across filtered HS records (includes 6 verbatim supplied 2023–2025 baseline products)."
+              sparkline={annualTrendData.map((d) => d.importsNGNB)}
+              onClick={() => navigate('/trade/value')}
+            />
+            <StatCard
+              label="Total Import Quantity"
+              value={formatCompactQty(periodTotals.qtyKG)}
+              delta="-2.1%"
+              deltaPositiveGood={false}
+              subtext="Metric weight"
+              icon={Scale}
+              tooltip="Cumulative net import weight converted from kilograms."
+              sparkline={[42, 45, 43, 41, 39, 38]}
+              onClick={() => navigate('/trade/quantity')}
+            />
+            <StatCard
+              label="Total Products Monitored"
+              value={formatNumber(filteredProducts.length)}
+              delta={`+${state.products.filter((p) => p.provenance === 'Supplied Historical Record').length} ref`}
+              subtext="HS 10-digit items"
+              icon={Package}
+              tooltip="Active imported product lines monitored under the current filter scope."
+              onClick={() => navigate('/products')}
+            />
+            <StatCard
+              label="Total Import Frequency"
+              value={formatNumber(periodTotals.freq)}
+              delta="+3.6%"
+              deltaPositiveGood={false}
+              subtext="Clearance events"
+              icon={Repeat}
+              tooltip="Total recorded import declaration events across the reporting window."
+              sparkline={[28, 31, 30, 33, 35, 34]}
+              onClick={() => navigate('/trade/frequency')}
+            />
+          </div>
+        </div>
+
+        <div>
+          <div className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-[var(--ink-muted)]">
+            Substitution Readiness & FX Impact
+          </div>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <StatCard
+              label="Substitution Opportunities"
+              value={formatNumber(state.opportunities.length)}
+              delta="+6 new"
+              subtext="ISPI scored"
+              icon={Target}
+              tooltip="Assessed product-to-local-material substitution candidates."
+              onClick={() => navigate('/substitution/opportunities')}
+            />
+            <StatCard
+              label="Active Programmes"
+              value={formatNumber(filteredProgrammes.filter((p) => p.status === 'Ongoing').length)}
+              delta={`${filteredProgrammes.length} total`}
+              subtext="Portfolio count"
+              icon={Briefcase}
+              tooltip="Ongoing national import substitution programmes managed under IRMS."
+              onClick={() => navigate('/programmes')}
+            />
+            <StatCard
+              label="Verified Substitution Rate"
+              value={formatPct(avgSubRate)}
+              delta="+5.8 pts"
+              subtext="Avg. across portfolio"
+              icon={CheckCircle2}
+              tooltip="Mean verified domestic share achieved across filtered programmes (demo data)."
+              sparkline={[18, 22, 26, 30, 34, 38]}
+              onClick={() => navigate('/monitoring/tracking')}
+            />
+            <StatCard
+              label="Estimated FX Savings"
+              value={formatCompactUSD(totalEstFx)}
+              delta="+11.4%"
+              subtext="Annual target"
+              icon={TrendingUp}
+              tooltip="Projected annual foreign exchange outflow displaced at target substitution rates."
+              onClick={() => navigate('/impact/fx')}
+            />
+          </div>
+        </div>
+
+        <div>
+          <div className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-[var(--ink-muted)]">
+            Industrial Capacity & Execution
+          </div>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <StatCard
+              label="Verified FX Savings"
+              value={formatCompactUSD(totalVerFx)}
+              delta="+9.2%"
+              subtext="Confirmed demo"
+              icon={DollarSign}
+              tooltip="Cumulative verified annual FX savings from operational local production."
+              sparkline={[12, 18, 25, 33, 41, 48]}
+              onClick={() => navigate('/monitoring/verification')}
+            />
+            <StatCard
+              label="Domestic Production Growth"
+              value="+14.6%"
+              delta="+2.3 pts YoY"
+              subtext="2025 vs 2024"
+              icon={Activity}
+              tooltip="Year-on-year growth in domestic substitute output value across tracked lines."
+              sparkline={annualTrendData.map((d) => d.domesticNGNB)}
+              onClick={() => navigate('/industrial/domestic')}
+            />
+            <StatCard
+              label="Participating Manufacturers"
+              value={formatNumber(filteredManufacturers.length)}
+              delta="37 states"
+              subtext="Registered plants"
+              icon={Factory}
+              tooltip="Fictional demonstration manufacturers profiled for capacity and local material sourcing."
+              onClick={() => navigate('/industrial/manufacturers')}
+            />
+            <StatCard
+              label="Active Intervention Projects"
+              value={formatNumber(filteredProjects.filter((p) => p.status === 'Ongoing').length)}
+              delta={`${filteredProjects.filter((p) => p.status === 'Delayed').length} delayed`}
+              deltaPositiveGood={false}
+              subtext={`${filteredProjects.length} total`}
+              icon={FolderKanban}
+              tooltip="Ongoing industrial intervention projects across states and sectors."
+              onClick={() => navigate('/projects')}
+            />
+          </div>
+        </div>
       </div>
 
       {/* Row 1: Trend Charts */}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
         <SectionCard
           className="lg:col-span-7"
-          title="Import Value vs Domestic Production Trend"
-          subtitle="Annual values in ₦ Billions (2020–2026 simulated series reconciled to 2023–2025 supplied totals)"
+          title="Imports vs Made-in-Nigeria Production"
+          subtitle="Yearly totals in ₦ Billions (2023–2025 totals match supplied records)"
         >
           <div className="h-[290px]">
             <ResponsiveContainer width="100%" height="100%">
@@ -590,8 +753,8 @@ export function ExecutiveDashboard() {
 
         <SectionCard
           className="lg:col-span-5"
-          title="Import Substitution Performance"
-          subtitle="National Target vs Actual trajectory (%) through 2030"
+          title="Progress Toward Our 2030 Goals"
+          subtitle="Target vs actual share of imports replaced (%)"
         >
           <div className="h-[290px]">
             <ResponsiveContainer width="100%" height="100%">
@@ -631,8 +794,8 @@ export function ExecutiveDashboard() {
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
         <SectionCard
           className="lg:col-span-7"
-          title="Top 10 Imported Products"
-          subtitle="Click any bar to inspect the 360° product profile"
+          title="Top 10 Most Imported Products"
+          subtitle="Click any bar to see the full product details"
           actions={
             <div className="flex items-center gap-1 rounded-md border border-[var(--border-hairline)] bg-[var(--surface-subtle)] p-0.5">
               {([
@@ -709,8 +872,8 @@ export function ExecutiveDashboard() {
 
         <SectionCard
           className="lg:col-span-5"
-          title="Sectoral Import Distribution"
-          subtitle="Share of filtered import expenditure (₦ Billions)"
+          title="Where Nigeria Spends Most by Sector"
+          subtitle="Share of import spending in ₦ Billions"
         >
           <div className="h-[240px]">
             <ResponsiveContainer width="100%" height="100%">
@@ -752,8 +915,8 @@ export function ExecutiveDashboard() {
 
       {/* Row 3: Nigeria Resource Map */}
       <SectionCard
-        title="Nigerian Raw Material Distribution Map"
-        subtitle="Interactive state-level intelligence covering all 36 states and FCT Abuja (hover to inspect, click to pin)"
+        title="Where Nigeria’s Raw Materials Are Located"
+        subtitle="Hover over any state to preview, or click to explore local deposits and industries"
         actions={
           <SecondaryButton icon={Layers} onClick={() => navigate('/raw-materials/map')}>
             Full Map View
@@ -770,8 +933,8 @@ export function ExecutiveDashboard() {
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
         <SectionCard
           className="lg:col-span-5"
-          title="Top Substitution Opportunities"
-          subtitle="Ranked by Import Substitution Potential Index (ISPI)"
+          title="Best Local Replacement Opportunities"
+          subtitle="Ranked by practical feasibility score (ISPI)"
           actions={
             <button
               type="button"
@@ -815,8 +978,8 @@ export function ExecutiveDashboard() {
 
         <SectionCard
           className="lg:col-span-4"
-          title="Import Dependency by Sector"
-          subtitle="Share of domestic demand fulfilled by imports (%)"
+          title="How Much Each Sector Relies on Imports"
+          subtitle="Share of local demand supplied from abroad (%)"
         >
           <div className="h-[270px]">
             <ResponsiveContainer width="100%" height="100%">
@@ -846,8 +1009,8 @@ export function ExecutiveDashboard() {
 
         <SectionCard
           className="lg:col-span-3"
-          title="Programme Implementation Status"
-          subtitle="Distribution across portfolio"
+          title="Status of Active Programmes"
+          subtitle="Progress across all programmes"
         >
           <div className="h-[190px]">
             <ResponsiveContainer width="100%" height="100%">
@@ -878,8 +1041,8 @@ export function ExecutiveDashboard() {
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
         <SectionCard
           className="lg:col-span-6"
-          title="Foreign Exchange Savings Trend"
-          subtitle="Estimated vs Verified annual FX savings ($ Millions, demonstration data)"
+          title="Foreign Currency Saved Over Time"
+          subtitle="Planned vs verified savings ($ Millions, demo data)"
         >
           <div className="h-[250px]">
             <ResponsiveContainer width="100%" height="100%">
@@ -898,8 +1061,8 @@ export function ExecutiveDashboard() {
 
         <SectionCard
           className="lg:col-span-6"
-          title="Recent Activities & Management Alerts"
-          subtitle="Latest submissions, delays, target achievements, and priority notices"
+          title="Latest Updates & Action Needed"
+          subtitle="Recent uploads, delays, milestones, and priority alerts"
           actions={
             <button
               type="button"

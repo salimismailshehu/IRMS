@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { AlertTriangle, Check, Download, FileSpreadsheet, FileText, Printer, RotateCcw, Upload, X } from 'lucide-react';
+import { AlertTriangle, Check, Database, Download, FileSpreadsheet, FileText, Printer, RotateCcw, Upload, X } from 'lucide-react';
 import { useNISMS } from '../context/NISMSContext';
+import { COLLECTION_SCHEMA_MAP } from '../services/repository/nismsRepository';
 import {
   exportReportToPDF,
   exportRowsToCSV,
@@ -45,9 +46,15 @@ export function DataManagementPage({
     duplicateHsCount: number;
     missingNumericCount: number;
   } | null>(null);
-  const [formState, setFormState] = useState({
+  const [formState, setFormState] = useState<{
+    title: string;
+    sourceType: 'Manufacturer Return' | 'Field Survey' | 'Lab Validation' | 'Customs Import Batch';
+    organization: string;
+    recordCount: number;
+    notes: string;
+  }>({
     title: '',
-    sourceType: 'Manufacturer Return' as const,
+    sourceType: 'Manufacturer Return',
     organization: '',
     recordCount: 12,
     notes: '',
@@ -257,6 +264,24 @@ export function DataManagementPage({
               <input required value={formState.title} onChange={(e) => setFormState({ ...formState, title: e.target.value })} className="w-full rounded border border-[#DCE4EC] px-3 py-2 dark:border-[#2E4563] dark:bg-[#16253B]" />
             </div>
             <div>
+              <label className="mb-1 block font-semibold">Submission Type</label>
+              <select
+                value={formState.sourceType}
+                onChange={(e) =>
+                  setFormState({
+                    ...formState,
+                    sourceType: e.target.value as 'Manufacturer Return' | 'Field Survey' | 'Lab Validation' | 'Customs Import Batch',
+                  })
+                }
+                className="w-full rounded border border-[#DCE4EC] px-3 py-2 dark:border-[#2E4563] dark:bg-[#16253B]"
+              >
+                <option value="Manufacturer Return">Manufacturer Return</option>
+                <option value="Field Survey">Field Survey</option>
+                <option value="Lab Validation">Lab Validation</option>
+                <option value="Customs Import Batch">Customs Import Batch</option>
+              </select>
+            </div>
+            <div>
               <label className="mb-1 block font-semibold">Organisation *</label>
               <input required value={formState.organization} onChange={(e) => setFormState({ ...formState, organization: e.target.value })} className="w-full rounded border border-[#DCE4EC] px-3 py-2 dark:border-[#2E4563] dark:bg-[#16253B]" />
             </div>
@@ -264,7 +289,7 @@ export function DataManagementPage({
               <label className="mb-1 block font-semibold">Record Count</label>
               <input type="number" min={1} value={formState.recordCount} onChange={(e) => setFormState({ ...formState, recordCount: Number(e.target.value) })} className="w-full rounded border border-[#DCE4EC] px-3 py-2 dark:border-[#2E4563] dark:bg-[#16253B]" />
             </div>
-            <div>
+            <div className="sm:col-span-2">
               <label className="mb-1 block font-semibold">Notes</label>
               <input value={formState.notes} onChange={(e) => setFormState({ ...formState, notes: e.target.value })} className="w-full rounded border border-[#DCE4EC] px-3 py-2 dark:border-[#2E4563] dark:bg-[#16253B]" />
             </div>
@@ -314,17 +339,96 @@ export function DataManagementPage({
   }
 
   if (view === 'sources') {
+    const suppliedCount = state.products.filter((p) => p.provenance === 'Supplied Historical Record').length;
+    const syntheticCount = state.products.length - suppliedCount;
     return (
       <div className="space-y-6">
         <PageHeader meta="Data Management · Provenance Registry" title="Data Sources" description="Authoritative distinction between supplied historical totals and synthetic demonstration datasets." />
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          <SectionCard title="Supplied Historical Reference (6 HS Records)" subtitle="2023–2025 Combined Baseline Totals">
+          <SectionCard title={`Supplied Historical Reference (${suppliedCount} HS Records)`} subtitle="2023–2025 Combined Baseline Totals">
             <p className="text-xs text-[#526A84] dark:text-[#8FA4BC]">HS 8703332000, 8517620000, 8704212000, 4016930000, 8708990000, and 8504401000 preserved verbatim. Simulated monthly breakdowns reconcile strictly to these original totals.</p>
           </SectionCard>
-          <SectionCard title="Synthetic Demonstration Datasets" subtitle="Seeded Deterministic Generator">
-            <p className="text-xs text-[#526A84] dark:text-[#8FA4BC]">144 additional imported products, 52 local raw materials, 60 fictional manufacturers, 30 research projects, 25 technologies, 30 machinery items, 35 opportunities, 15 programmes, and 30 projects.</p>
+          <SectionCard title={`Synthetic Demonstration Datasets (v${state.version})`} subtitle="Seeded Deterministic Generator">
+            <p className="text-xs text-[#526A84] dark:text-[#8FA4BC]">
+              {syntheticCount} additional imported products, {state.rawMaterials.length} local raw materials, {state.relationships.length} compatibility-audited relationships, {state.manufacturers.length} fictional manufacturers, {state.researchProjects.length} research projects, {state.technologies.length} technologies, {state.machinery.length} machinery items, {state.opportunities.length} opportunities, {state.programmes.length} programmes, and {state.projects.length} intervention projects.
+            </p>
           </SectionCard>
         </div>
+      </div>
+    );
+  }
+
+  if (view === 'validation') {
+    const invalidHs = state.products.filter((p) => !/^\d{10}$/.test(p.hsCode)).length;
+    const hsSet = new Set<string>();
+    let duplicateHs = 0;
+    state.products.forEach((p) => {
+      if (hsSet.has(p.hsCode)) duplicateHs++;
+      else hsSet.add(p.hsCode);
+    });
+    const nonPositiveVals = state.products.filter((p) => p.valueNGN <= 0 || p.quantityKG <= 0 || p.frequency <= 0).length;
+    const unclassifiedRm10 = state.products.filter((p) => !p.classification || p.classification === 'RM10').length;
+    const invalidScores = state.opportunities.filter(
+      (o) =>
+        (o.compatibilityStatus === 'Incompatible' || o.compatibilityStatus === 'Insufficient Evidence') &&
+        o.eligibleForScoring,
+    ).length;
+
+    const checks = [
+      { rule: 'HS 10-Digit String Integrity (leading zeros preserved)', issues: invalidHs, status: invalidHs === 0 ? 'Validated' : 'Warning' },
+      { rule: 'Unique Product HS Codes (no duplicate aggregates)', issues: duplicateHs, status: duplicateHs === 0 ? 'Validated' : 'Warning' },
+      { rule: 'Positive Import Value, Weight & Frequency', issues: nonPositiveVals, status: nonPositiveVals === 0 ? 'Validated' : 'Warning' },
+      { rule: 'Expert RM01–RM09 Product Classification', issues: unclassifiedRm10, status: unclassifiedRm10 === 0 ? 'Validated' : 'Pending Review' },
+      { rule: 'ISPI Compatibility Gate (no scores on incompatible links)', issues: invalidScores, status: invalidScores === 0 ? 'Validated' : 'Rejected' },
+    ];
+
+    return (
+      <div className="space-y-6">
+        <PageHeader
+          meta="Data Management · Automated Rule Engine"
+          title="Data Validation"
+          description="Live integrity checks across imported HS records, numerical baselines, classifications, and compatibility-gated ISPI scores."
+          actions={
+            <PrimaryButton onClick={() => navigate('/data/quality')}>
+              Open Full Data Quality Audit
+            </PrimaryButton>
+          }
+        />
+        <SectionCard title="Automated Dataset Validation Rules" noPadding>
+          <div className="table-scroll">
+            <table className="w-full text-left text-xs">
+              <thead className="border-b border-[#DCE4EC] bg-[#F4F6F9] dark:border-[#21344D] dark:bg-[#16253B]/75">
+                <tr>
+                  <th className="px-4 py-2.5 font-semibold">Validation Check</th>
+                  <th className="px-4 py-2.5 text-right font-semibold">Flagged Records</th>
+                  <th className="px-4 py-2.5 text-right font-semibold">Status</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#DCE4EC] dark:divide-[#21344D]">
+                {checks.map((c) => (
+                  <tr key={c.rule}>
+                    <td className="px-4 py-2.5 font-medium">{c.rule}</td>
+                    <td className="px-4 py-2.5 text-right font-mono">{c.issues}</td>
+                    <td className="px-4 py-2.5 text-right"><StatusText status={c.status} /></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </SectionCard>
+        <SectionCard title="Recent Submission Queue Validation" noPadding>
+          <div className="divide-y divide-[#DCE4EC] dark:divide-[#21344D]">
+            {state.submissions.map((s) => (
+              <div key={s.id} className="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5 text-xs">
+                <div>
+                  <div className="font-semibold">{s.title}</div>
+                  <div className="text-[#526A84] dark:text-[#8FA4BC]">{s.sourceType} · {s.organization} · {s.recordCount} rows · {s.dateSubmitted} · {s.issuesCount} issues</div>
+                </div>
+                <StatusText status={s.status} />
+              </div>
+            ))}
+          </div>
+        </SectionCard>
       </div>
     );
   }
@@ -333,7 +437,7 @@ export function DataManagementPage({
     <div className="space-y-6">
       <PageHeader
         meta="Data Management · Quality Control"
-        title={view === 'validation' ? 'Data Validation' : 'Approval Queue'}
+        title="Approval Queue"
         description="Review, validate, approve, or reject incoming submissions before publishing into national analytics."
       />
       <SectionCard noPadding>
@@ -534,7 +638,16 @@ export function AdminPage({
 }: {
   view?: 'users' | 'roles' | 'config' | 'audit' | 'demo';
 }) {
-  const { state, updateUser, addUser, setExchangeRate, resetDemoData, notify } = useNISMS();
+  const {
+    state,
+    updateUser,
+    addUser,
+    setExchangeRate,
+    storageAdapterInfo,
+    importStateSnapshot,
+    resetDemoData,
+    notify,
+  } = useNISMS();
   const [fxDraft, setFxDraft] = useState(String(state.exchangeRateNGNPerUSD));
   const [newName, setNewName] = useState('');
   const [newRole, setNewRole] = useState<UserRole>('Research Officer');
@@ -629,23 +742,103 @@ export function AdminPage({
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = 'IRMS_Demo_State_Backup.json';
+      a.download = `IRMS_State_Snapshot_v${state.version}.json`;
       a.click();
       URL.revokeObjectURL(url);
       notify('JSON snapshot exported');
     };
+
+    const handleImportFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+      const file = e.target.files?.[0];
+      e.target.value = '';
+      if (!file) return;
+      try {
+        const text = await file.text();
+        importStateSnapshot(text);
+      } catch {
+        notify('Unable to read the selected snapshot file.', 'error');
+      }
+    };
+
     return (
       <div className="space-y-6">
-        <PageHeader meta="Administration · Sandbox Control" title="Demo Settings" description="Manage browser localStorage persistence, download a full state backup, or restore the original seeded dataset." />
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-          <StatCard label="Imported Products" value={String(state.products.length)} />
-          <StatCard label="Local Raw Materials" value={String(state.rawMaterials.length)} />
-          <StatCard label="Manufacturers / R&D" value={`${state.manufacturers.length} / ${state.researchProjects.length}`} />
+        <PageHeader
+          meta="Administration · Sandbox & Integration Readiness"
+          title="Demo Settings"
+          description="Manage client-side persistence, export or restore validated JSON state snapshots, and inspect the prepared Firebase / REST API repository mapping."
+        />
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <StatCard label="Imported Products" value={String(state.products.length)} subtext={`Schema v${state.version}`} />
+          <StatCard label="Local Raw Materials" value={String(state.rawMaterials.length)} subtext="36 states + FCT" />
+          <StatCard label="Manufacturers / R&D" value={`${state.manufacturers.length} / ${state.researchProjects.length}`} subtext="Linked records" />
+          <StatCard label="Active Adapter" value={storageAdapterInfo.mode} icon={Database} subtext={storageAdapterInfo.type} />
         </div>
-        <SectionCard title="State Management">
-          <div className="flex flex-wrap gap-3">
-            <SecondaryButton icon={Download} onClick={handleExportJson}>Download JSON Backup</SecondaryButton>
-            <PrimaryButton icon={RotateCcw} onClick={resetDemoData}>Reset Demo Data</PrimaryButton>
+
+        <SectionCard
+          title="Snapshot Persistence & Backup"
+          subtitle={storageAdapterInfo.statusNote}
+        >
+          <div className="mb-4 rounded-md border border-[var(--border-hairline)] bg-[var(--surface-subtle)] p-3 text-xs">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="font-semibold text-[var(--ink-primary)]">{storageAdapterInfo.label}</span>
+              <span className="font-mono text-[11px] text-[var(--accent-ink)]">{storageAdapterInfo.storageLocation}</span>
+            </div>
+          </div>
+          <div className="flex flex-wrap items-center gap-3">
+            <SecondaryButton icon={Download} onClick={handleExportJson}>
+              Download JSON Backup
+            </SecondaryButton>
+            <label className="inline-flex h-9 cursor-pointer items-center justify-center gap-2 whitespace-nowrap shrink-0 rounded-md border border-[var(--border-hairline)] bg-[var(--surface-card)] px-3.5 text-xs font-semibold text-[var(--ink-primary)] hover:bg-[var(--surface-subtle)]">
+              <Upload className="h-3.5 w-3.5 shrink-0 text-[var(--accent-ink)]" />
+              Import JSON Snapshot
+              <input
+                type="file"
+                accept="application/json,.json"
+                onChange={handleImportFile}
+                className="sr-only"
+              />
+            </label>
+            <PrimaryButton icon={RotateCcw} onClick={resetDemoData}>
+              Reset Demo Data
+            </PrimaryButton>
+          </div>
+        </SectionCard>
+
+        <SectionCard
+          title="Firebase & Backend API Integration Readiness"
+          subtitle="Canonical repository mapping for transitioning from LocalStorageRepository to Firestore or Node.js / PostgreSQL REST APIs without altering UI components."
+          noPadding
+        >
+          <div className="table-scroll">
+            <table className="w-full text-left text-xs">
+              <thead className="border-b border-[var(--border-hairline)] bg-[var(--surface-subtle)]">
+                <tr>
+                  <th className="px-4 py-2.5 font-semibold text-[var(--ink-secondary)]">State Slice</th>
+                  <th className="px-4 py-2.5 font-semibold text-[var(--ink-secondary)]">Firestore Collection</th>
+                  <th className="px-4 py-2.5 font-semibold text-[var(--ink-secondary)]">REST Endpoint</th>
+                  <th className="px-4 py-2.5 font-semibold text-[var(--ink-secondary)]">Key / Index</th>
+                  <th className="px-4 py-2.5 font-semibold text-[var(--ink-secondary)]">Records</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[var(--border-hairline)]">
+                {COLLECTION_SCHEMA_MAP.map((m) => {
+                  const sliceVal = (state as unknown as Record<string, unknown>)[m.stateKey];
+                  const count = Array.isArray(sliceVal) ? sliceVal.length : '—';
+                  return (
+                    <tr key={m.stateKey} className="hover:bg-[var(--surface-subtle)]/60">
+                      <td className="px-4 py-2.5">
+                        <div className="font-mono font-semibold text-[var(--ink-primary)]">{m.stateKey}</div>
+                        <div className="text-[11px] text-[var(--ink-muted)]">{m.description}</div>
+                      </td>
+                      <td className="px-4 py-2.5 font-mono text-[var(--accent-ink)]">{m.firestoreCollection}</td>
+                      <td className="px-4 py-2.5 font-mono text-[var(--ink-secondary)]">{m.restEndpoint}</td>
+                      <td className="px-4 py-2.5 text-[var(--ink-muted)]">{m.primaryKey}</td>
+                      <td className="px-4 py-2.5 font-mono font-semibold text-[var(--ink-primary)]">{String(count)}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
           </div>
         </SectionCard>
       </div>

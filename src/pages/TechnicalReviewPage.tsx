@@ -177,12 +177,12 @@ export function TechnicalReviewPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        meta="Import Substitution · Governance & Validation Workflow"
-        title="Technical Compatibility Review"
-        description="Draft → Submitted → Technical Review → Evidence Verification → Approved / Rejected → Eligible Assessment → Programme Development. No auto-generated link is verified without evidence."
+        meta="Local Alternatives · Review & Approval"
+        title="Expert Review Queue"
+        description="Check proposed local alternatives, verify supporting proof, and approve or reject ideas before they enter scoring or targets."
         actions={
           <PrimaryButton icon={Plus} onClick={() => setShowPropose(true)}>
-            Propose Alternative
+            Suggest Option
           </PrimaryButton>
         }
       />
@@ -242,7 +242,7 @@ export function TechnicalReviewPage() {
         <SectionCard
           className="lg:col-span-5"
           title={`Review Queue (${filtered.length})`}
-          subtitle="Select any proposed relationship to review evidence and workflow stage"
+          subtitle="Pick any item to check its proof and current status"
           noPadding
         >
           <div className="max-h-[620px] divide-y divide-[#DCE4EC] overflow-y-auto text-xs dark:divide-[#21344D]">
@@ -460,7 +460,7 @@ export function TechnicalReviewPage() {
       <Modal
         open={showPropose}
         onClose={() => setShowPropose(false)}
-        title="Propose New Local Alternative (Live Compatibility Check)"
+        title="Suggest a New Local Option (Checked Live)"
       >
         <div className="space-y-3 text-xs">
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">

@@ -161,6 +161,34 @@ export function ProgrammesPage({
         <StatCard label="Estimated FX Savings" value={formatCompactUSD(state.programmes.reduce((a, p) => a + p.estimatedFxSavingsUSD, 0))} />
         <StatCard label="Verified FX Savings" value={formatCompactUSD(state.programmes.reduce((a, p) => a + p.verifiedFxSavingsUSD, 0))} />
       </div>
+      {(view === 'baselines' || view === 'targets') && (
+        <SectionCard
+          title={view === 'baselines' ? 'Baseline vs Current Actual Substitution (%)' : '2030 Target vs Current Actual Substitution (%)'}
+          subtitle="Click 'Edit Target' in the table below to update any programme target"
+        >
+          <div className="h-[260px]">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart
+                data={state.programmes.map((p) => ({
+                  code: p.code.replace(/^IRMS-PRG-/, ''),
+                  baseline: p.baselineSubstitutionPct,
+                  target: p.targetSubstitutionPct,
+                  actual: p.actualSubstitutionPct,
+                }))}
+              >
+                <CartesianGrid strokeDasharray="3 3" stroke="#DCE4EC" className="dark:opacity-20" />
+                <XAxis dataKey="code" tick={{ fontSize: 11 }} />
+                <YAxis domain={[0, 100]} tick={{ fontSize: 11 }} tickFormatter={(v) => `${v}%`} />
+                <Tooltip />
+                <Legend />
+                {view === 'baselines' && <Bar dataKey="baseline" name="Baseline %" fill="#526A84" radius={[2, 2, 0, 0]} />}
+                {view === 'targets' && <Bar dataKey="target" name="Target %" fill="#D4A017" radius={[2, 2, 0, 0]} />}
+                <Bar dataKey="actual" name="Actual %" fill="#006747" radius={[2, 2, 0, 0]} />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        </SectionCard>
+      )}
       <DataTable
         data={state.programmes}
         columns={columns}
@@ -207,6 +235,7 @@ export function ProjectsPage({
 }) {
   const { state, sectors, addProject, updateProjectTaskStatus, updateMilestone } = useNISMS();
   const [showAdd, setShowAdd] = useState(false);
+  const [msStatusFilter, setMsStatusFilter] = useState<string>('ALL');
   const [form, setForm] = useState({
     title: '',
     programmeId: state.programmes[0]?.id ?? 'prg-01',
@@ -352,14 +381,35 @@ export function ProjectsPage({
   }
 
   if (view === 'milestones') {
+    const filteredMs = state.milestones.filter(
+      (m) => msStatusFilter === 'ALL' || m.status === msStatusFilter,
+    );
     return (
       <div className="space-y-6">
         <PageHeader
           meta="Projects & Interventions · Deliverables Tracker"
           title="Milestones"
-          description="105 programme milestones spanning audit sign-off, commissioning, certification, and impact verification."
+          description={`${state.milestones.length} programme milestones spanning audit sign-off, commissioning, certification, and impact verification.`}
         />
-        <DataTable data={state.milestones} columns={msColumns} searchPlaceholder="Search milestone, programme, owner…" />
+        <DataTable
+          data={filteredMs}
+          columns={msColumns}
+          searchPlaceholder="Search milestone, programme, owner…"
+          toolbarExtra={
+            <select
+              value={msStatusFilter}
+              onChange={(e) => setMsStatusFilter(e.target.value)}
+              className="rounded border border-[#DCE4EC] bg-[#F4F6F9] px-2.5 py-1.5 text-xs dark:border-[#2E4563] dark:bg-[#16253B]"
+            >
+              <option value="ALL">All Statuses</option>
+              <option value="Completed">Completed</option>
+              <option value="In Progress">In Progress</option>
+              <option value="Delayed">Delayed</option>
+              <option value="Not Started">Not Started</option>
+            </select>
+          }
+          onExportExcel={() => exportRowsToExcel(filteredMs as unknown as Record<string, unknown>[], 'IRMS_Milestones.xlsx')}
+        />
       </div>
     );
   }
@@ -505,17 +555,26 @@ export function ProjectsPage({
 }
 
 export function MonitoringEvaluationPage({ view = 'dashboard' }: { view?: string }) {
-  const { state } = useNISMS();
+  const { state, updateProgramme } = useNISMS();
   const data = state.programmes.map((p) => ({
-    code: p.code.replace(/^(IRMS|IRMS)-PRG-/, ''),
+    id: p.id,
+    code: p.code.replace(/^(IRMS|NISMS)-PRG-/, ''),
     name: p.name,
     baseline: p.baselineSubstitutionPct,
     target: p.targetSubstitutionPct,
     actual: p.actualSubstitutionPct,
+    variance: Number((p.actualSubstitutionPct - p.targetSubstitutionPct).toFixed(1)),
     verFx: p.verifiedFxSavingsUSD,
     estFx: p.estimatedFxSavingsUSD,
+    jobsActual: p.jobsActual,
+    jobsTarget: p.jobsTarget,
     status: p.status,
+    approvalStatus: p.approvalStatus,
   }));
+
+  const attainmentPct = data.length
+    ? (data.reduce((a, d) => a + Math.min(100, (d.actual / Math.max(1, d.target)) * 100), 0) / data.length)
+    : 0;
 
   return (
     <div className="space-y-6">
@@ -533,48 +592,133 @@ export function MonitoringEvaluationPage({ view = 'dashboard' }: { view?: string
             : 'Performance Dashboard'
         }
         description="Tracking verified substitution outcomes against programme baselines and 2030 targets."
+        actions={
+          <SecondaryButton
+            onClick={() =>
+              exportRowsToExcel(
+                data.map((d) => ({
+                  Programme: d.name,
+                  Baseline_Pct: d.baseline,
+                  Target_Pct: d.target,
+                  Actual_Pct: d.actual,
+                  Variance_Pts: d.variance,
+                  Estimated_FX_USD: d.estFx,
+                  Verified_FX_USD: d.verFx,
+                  Jobs_Actual: d.jobsActual,
+                  Status: d.status,
+                })),
+                'IRMS_ME_Performance.xlsx',
+              )
+            }
+          >
+            Export Ledger
+          </SecondaryButton>
+        }
       />
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-4">
         <StatCard label="Avg Baseline Share" value={formatPct(data.reduce((a, d) => a + d.baseline, 0) / Math.max(1, data.length))} />
         <StatCard label="Avg Target Share" value={formatPct(data.reduce((a, d) => a + d.target, 0) / Math.max(1, data.length))} />
-        <StatCard label="Avg Actual Share" value={formatPct(data.reduce((a, d) => a + d.actual, 0) / Math.max(1, data.length))} />
+        <StatCard label="Avg Actual Share" value={formatPct(data.reduce((a, d) => a + d.actual, 0) / Math.max(1, data.length))} subtext={`${formatPct(attainmentPct)} attainment`} />
         <StatCard label="Verified Jobs Created" value={formatNumber(state.programmes.reduce((a, p) => a + p.jobsActual, 0))} />
       </div>
-      <SectionCard title="Target vs Actual Substitution Rate by Programme (%)">
+      <SectionCard
+        title={
+          view === 'outcomes'
+            ? 'Estimated vs Verified FX Outcomes ($M)'
+            : 'Target vs Actual Substitution Rate by Programme (%)'
+        }
+      >
         <div className="h-[340px]">
           <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={data}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#DCE4EC" className="dark:opacity-20" />
-              <XAxis dataKey="code" tick={{ fontSize: 11 }} />
-              <YAxis domain={[0, 100]} tick={{ fontSize: 11 }} />
-              <Tooltip />
-              <Legend />
-              <Bar dataKey="target" name="Target %" fill="#D4A017" />
-              <Bar dataKey="actual" name="Actual %" fill="#006747" />
-            </BarChart>
+            {view === 'outcomes' ? (
+              <BarChart
+                data={data.map((d) => ({
+                  code: d.code,
+                  estM: Number((d.estFx / 1e6).toFixed(1)),
+                  verM: Number((d.verFx / 1e6).toFixed(1)),
+                }))}
+              >
+                <CartesianGrid strokeDasharray="3 3" stroke="#DCE4EC" className="dark:opacity-20" />
+                <XAxis dataKey="code" tick={{ fontSize: 11 }} />
+                <YAxis tick={{ fontSize: 11 }} tickFormatter={(v) => `$${v}M`} />
+                <Tooltip />
+                <Legend />
+                <Bar dataKey="estM" name="Estimated FX ($M)" fill="#102A43" />
+                <Bar dataKey="verM" name="Verified FX ($M)" fill="#006747" />
+              </BarChart>
+            ) : (
+              <BarChart data={data}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#DCE4EC" className="dark:opacity-20" />
+                <XAxis dataKey="code" tick={{ fontSize: 11 }} />
+                <YAxis domain={[0, 100]} tick={{ fontSize: 11 }} />
+                <Tooltip />
+                <Legend />
+                {view === 'tracking' && <Bar dataKey="baseline" name="Baseline %" fill="#526A84" />}
+                <Bar dataKey="target" name="Target %" fill="#D4A017" />
+                <Bar dataKey="actual" name="Actual %" fill="#006747" />
+              </BarChart>
+            )}
           </ResponsiveContainer>
         </div>
       </SectionCard>
-      <SectionCard title="Verification & Evidence Ledger" noPadding>
+      <SectionCard
+        title={
+          view === 'verification'
+            ? 'Evidence Verification Queue & Sign-Off'
+            : view === 'targets'
+            ? 'Target vs Actual Variance Ledger'
+            : 'Verification & Evidence Ledger'
+        }
+        noPadding
+      >
         <div className="table-scroll">
           <table className="w-full text-left text-xs">
             <thead className="border-b border-[#DCE4EC] bg-[#F4F6F9] dark:border-[#21344D] dark:bg-[#16253B]/75">
               <tr>
                 <th className="px-4 py-2.5 font-semibold">Programme</th>
+                <th className="px-4 py-2.5 text-right font-semibold">Baseline %</th>
                 <th className="px-4 py-2.5 text-right font-semibold">Target %</th>
                 <th className="px-4 py-2.5 text-right font-semibold">Actual %</th>
+                <th className="px-4 py-2.5 text-right font-semibold">Variance</th>
                 <th className="px-4 py-2.5 text-right font-semibold">Verified FX</th>
                 <th className="px-4 py-2.5 font-semibold">Status</th>
+                {view === 'verification' && (
+                  <th className="px-4 py-2.5 text-right font-semibold">Action</th>
+                )}
               </tr>
             </thead>
             <tbody className="divide-y divide-[#DCE4EC] dark:divide-[#21344D]">
               {data.map((d) => (
-                <tr key={d.code}>
+                <tr key={d.id}>
                   <td className="px-4 py-2.5 font-medium">{d.name}</td>
+                  <td className="px-4 py-2.5 text-right font-mono">{d.baseline}%</td>
                   <td className="px-4 py-2.5 text-right font-mono">{d.target}%</td>
                   <td className="px-4 py-2.5 text-right font-mono font-semibold text-[#006747] dark:text-[#70BF9C]">{d.actual}%</td>
+                  <td
+                    className={`px-4 py-2.5 text-right font-mono font-semibold ${
+                      d.variance >= 0 ? 'text-[#006747] dark:text-[#70BF9C]' : 'text-[#D97706] dark:text-[#EBC85F]'
+                    }`}
+                  >
+                    {d.variance >= 0 ? '+' : ''}
+                    {d.variance} pts
+                  </td>
                   <td className="px-4 py-2.5 text-right font-mono">{formatCompactUSD(d.verFx)}</td>
                   <td className="px-4 py-2.5"><StatusText status={d.status} /></td>
+                  {view === 'verification' && (
+                    <td className="px-4 py-2.5 text-right">
+                      {d.status !== 'Completed' ? (
+                        <button
+                          type="button"
+                          onClick={() => updateProgramme(d.id, { approvalStatus: 'Approved' })}
+                          className="text-xs font-semibold text-[#006747] hover:underline whitespace-nowrap dark:text-[#70BF9C]"
+                        >
+                          Verify (Demo)
+                        </button>
+                      ) : (
+                        <span className="text-[11px] text-[#526A84] dark:text-[#8FA4BC]">Verified</span>
+                      )}
+                    </td>
+                  )}
                 </tr>
               ))}
             </tbody>

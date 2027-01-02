@@ -7,6 +7,7 @@ import {
   ChevronsDownUp,
   ChevronsUpDown,
   Compass,
+  HelpCircle,
   Menu,
   Moon,
   PanelLeftClose,
@@ -66,9 +67,11 @@ function RMRDCLogoMark({ collapsed }: { collapsed: boolean }) {
 export function AppLayout({
   children,
   onOpenTour,
+  onOpenHelp,
 }: {
   children: React.ReactNode;
   onOpenTour?: (startStep?: number, screen?: 'welcome' | 'step') => void;
+  onOpenHelp?: () => void;
 }) {
   const {
     state,
@@ -526,6 +529,18 @@ export function AppLayout({
                 </div>
               )}
             </div>
+
+            {/* Explanations, Tips & Glossary Trigger */}
+            <button
+              type="button"
+              onClick={() => onOpenHelp?.()}
+              aria-label="Open explanations, tips and glossary"
+              title="Plain-language explanations, tips and glossary for this page"
+              className="inline-flex h-8 items-center gap-1.5 rounded-md border border-[var(--border-hairline)] bg-[var(--surface-card)] px-2 text-xs font-medium text-[var(--ink-secondary)] whitespace-nowrap shrink-0 hover:bg-[var(--surface-subtle)] hover:text-[var(--ink-primary)] sm:px-2.5"
+            >
+              <HelpCircle className="h-3.5 w-3.5 shrink-0 text-[var(--accent-ink)]" />
+              <span className="hidden md:inline">Tips</span>
+            </button>
 
             {/* Guided Leadership Demo Tour Trigger */}
             <button

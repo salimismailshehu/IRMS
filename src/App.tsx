@@ -3,6 +3,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { NISMSProvider } from './context/NISMSContext';
 import { AppLayout } from './components/layout/AppLayout';
 import { LeadershipTour } from './components/LeadershipTour';
+import { HelpTipsDrawer } from './components/HelpTipsDrawer';
 import { ExecutiveDashboard } from './pages/ExecutiveDashboard';
 import { AlertsPage, NationalPerformancePage } from './pages/OverviewSubpages';
 import { TradeIntelligencePage } from './pages/TradeIntelligence';
@@ -28,6 +29,7 @@ export default function App() {
   const [tourOpen, setTourOpen] = useState(false);
   const [tourStep, setTourStep] = useState(0);
   const [tourInitialScreen, setTourInitialScreen] = useState<'welcome' | 'step'>('welcome');
+  const [helpOpen, setHelpOpen] = useState(false);
 
   const openTour = useCallback((startStep = 0, screen: 'welcome' | 'step' = 'welcome') => {
     setTourStep(startStep);
@@ -35,18 +37,20 @@ export default function App() {
     setTourOpen(true);
   }, []);
 
+  const openHelp = useCallback(() => setHelpOpen(true), []);
+
   return (
     <NISMSProvider>
       <BrowserRouter>
         <Routes>
           {/* STANDALONE INSTITUTIONAL LANDING PAGE */}
-          <Route path="/" element={<LandingPage onOpenTour={openTour} />} />
+          <Route path="/" element={<LandingPage onOpenTour={openTour} onOpenHelp={openHelp} />} />
 
           {/* APPLICATION WORKSPACE */}
           <Route
             path="/*"
             element={
-              <AppLayout onOpenTour={openTour}>
+              <AppLayout onOpenTour={openTour} onOpenHelp={openHelp}>
                 <Routes>
                   {/* OVERVIEW */}
                   <Route path="/dashboard" element={<ExecutiveDashboard />} />
@@ -169,6 +173,13 @@ export default function App() {
           initialScreen={tourInitialScreen}
           onStepChange={setTourStep}
           onClose={() => setTourOpen(false)}
+        />
+
+        {/* Global Context-Aware Explanations, Tips & Glossary Drawer */}
+        <HelpTipsDrawer
+          open={helpOpen}
+          onClose={() => setHelpOpen(false)}
+          onOpenTour={() => openTour(0, 'welcome')}
         />
       </BrowserRouter>
     </NISMSProvider>

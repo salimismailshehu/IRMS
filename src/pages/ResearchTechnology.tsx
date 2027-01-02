@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import type { ColumnDef } from '@tanstack/react-table';
-import { Plus } from 'lucide-react';
+import { ExternalLink, Plus } from 'lucide-react';
 import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip } from 'recharts';
 import { useNISMS } from '../context/NISMSContext';
 import { formatCompactNGN, formatCompactUSD } from '../services/calculations';
@@ -26,14 +26,18 @@ export function ResearchTechnologyPage({
   const { state, addResearchProject } = useNISMS();
   const navigate = useNavigate();
   const [showAdd, setShowAdd] = useState(false);
+  const [selectedRnd, setSelectedRnd] = useState<ResearchProject | null>(null);
+  const [machFilter, setMachFilter] = useState<'ALL' | 'LOCAL' | 'IMPORTED'>('ALL');
   const [form, setForm] = useState({
     title: '',
     institution: 'RMRDC Pilot Plant Division',
     principalInvestigator: '',
     linkedProductId: state.products[0]?.id ?? 'prd-001',
     proposedLocalSubstitute: '',
+    industrialPartner: state.manufacturers[0]?.name ?? '',
     trl: 5,
     budgetNGN: 85000000,
+    findings: '',
   });
 
   const trlDistribution = useMemo(() => {
@@ -46,9 +50,47 @@ export function ResearchTechnologyPage({
     });
   }, [state.researchProjects]);
 
+  const researchGapRows = useMemo(() => {
+    const flaggedRels = state.relationships.filter(
+      (r) => r.compatibilityStatus === 'Research Required',
+    );
+    return flaggedRels.map((rel) => {
+      const prod = state.products.find((p) => p.id === rel.productId);
+      const linkedProjects = state.researchProjects.filter(
+        (rp) => rp.linkedProductId === rel.productId,
+      );
+      return {
+        id: rel.id,
+        productId: rel.productId,
+        hsCode: rel.hsCode,
+        productName: rel.productName,
+        substitute: rel.proposedLocalProduct,
+        importSpendNGN: prod?.valueNGN ?? 0,
+        activeRndCount: linkedProjects.length,
+        highestTrl: linkedProjects.length
+          ? Math.max(...linkedProjects.map((r) => r.trl))
+          : null,
+        limitations: rel.technicalLimitations[0] || 'Pending laboratory & pilot validation',
+      };
+    });
+  }, [state.relationships, state.products, state.researchProjects]);
+
   const rndColumns = useMemo<ColumnDef<ResearchProject, unknown>[]>(
     () => [
-      { accessorKey: 'title', header: 'Research Title', cell: ({ row }) => <span className="font-medium max-w-[260px] block truncate" title={row.original.title}>{row.original.title}</span> },
+      {
+        accessorKey: 'title',
+        header: 'Research Title',
+        cell: ({ row }) => (
+          <button
+            type="button"
+            onClick={() => setSelectedRnd(row.original)}
+            className="font-medium max-w-[260px] block truncate text-left text-[#006747] hover:underline dark:text-[#70BF9C]"
+            title={row.original.title}
+          >
+            {row.original.title}
+          </button>
+        ),
+      },
       { accessorKey: 'institution', header: 'Institution' },
       {
         accessorKey: 'hsCode',
@@ -114,13 +156,69 @@ export function ResearchTechnologyPage({
     [],
   );
 
+  const detailModal = (
+    <Modal
+      open={Boolean(selectedRnd)}
+      onClose={() => setSelectedRnd(null)}
+      title={selectedRnd?.title ?? ''}
+      subtitle={selectedRnd ? `${selectedRnd.institution} · PI: ${selectedRnd.principalInvestigator}` : undefined}
+      maxWidth="max-w-2xl"
+    >
+      {selectedRnd && (() => {
+        const linkedProd = state.products.find((p) => p.id === selectedRnd.linkedProductId);
+        const linkedOpp = state.opportunities.find((o) => o.productId === selectedRnd.linkedProductId);
+        return (
+          <div className="space-y-4 text-xs">
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+              <StatCard label="Readiness Level" value={`TRL ${selectedRnd.trl}/9`} />
+              <StatCard label="Budget" value={formatCompactNGN(selectedRnd.budgetNGN)} />
+              <StatCard label="Validation" value={selectedRnd.labValidationStatus} />
+              <StatCard label="Stage" value={selectedRnd.commercialisationStatus} />
+            </div>
+            <div className="space-y-2 rounded border border-[#DCE4EC] bg-[#F4F6F9]/60 p-3 dark:border-[#21344D] dark:bg-[#16253B]/50">
+              <div><strong>Target Imported Product:</strong> {linkedProd?.name ?? selectedRnd.hsCode} (HS {selectedRnd.hsCode})</div>
+              <div><strong>Proposed Local Substitute:</strong> {selectedRnd.proposedLocalSubstitute}</div>
+              <div><strong>Industrial Partner:</strong> {selectedRnd.industrialPartner}</div>
+              <div><strong>IP Status:</strong> {selectedRnd.ipStatus} · <strong>Pilot Plant:</strong> {selectedRnd.pilotPlantAvailable ? 'Available' : 'Not yet available'}</div>
+            </div>
+            <div>
+              <div className="font-semibold text-[#102A43] dark:text-[#E8EEF5]">Research Findings &amp; Technical Notes</div>
+              <p className="mt-1 text-[#526A84] dark:text-[#8FA4BC]">{selectedRnd.findings}</p>
+            </div>
+            <div className="flex flex-wrap justify-end gap-2 border-t border-[#DCE4EC] pt-3 dark:border-[#21344D]">
+              <SecondaryButton onClick={() => setSelectedRnd(null)}>Close</SecondaryButton>
+              <SecondaryButton
+                icon={ExternalLink}
+                onClick={() => {
+                  const pid = selectedRnd.linkedProductId;
+                  setSelectedRnd(null);
+                  navigate(`/products/${pid}?tab=Research+%26+Development`);
+                }}
+              >
+                Open Product Profile
+              </SecondaryButton>
+              <PrimaryButton
+                onClick={() => {
+                  setSelectedRnd(null);
+                  navigate(linkedOpp ? `/substitution/ispi?opp=${linkedOpp.id}` : '/substitution/review');
+                }}
+              >
+                {linkedOpp ? 'Open Linked Opportunity' : 'Open Technical Review'}
+              </PrimaryButton>
+            </div>
+          </div>
+        );
+      })()}
+    </Modal>
+  );
+
   if (view === 'technologies') {
     return (
       <div className="space-y-6">
         <PageHeader
-          meta="Research & Technology · Process Systems"
-          title="Technology Directory"
-          description="25 industrial process technologies mapped to Nigerian import substitution opportunities, energy loads, and acquisition requirements."
+          meta="Research & Tech · Available Methods"
+          title="Production Technologies"
+          description={`${state.technologies.length} ways to process local materials into finished goods, including energy needs and what it takes to adopt them.`}
         />
         <DataTable
           data={state.technologies}
@@ -134,23 +232,39 @@ export function ResearchTechnologyPage({
 
   if (view === 'machinery') {
     const localCount = state.machinery.filter((m) => m.localFabricationAvailable).length;
+    const filteredMach = state.machinery.filter((m) => {
+      if (machFilter === 'LOCAL') return m.localFabricationAvailable;
+      if (machFilter === 'IMPORTED') return !m.localFabricationAvailable;
+      return true;
+    });
     return (
       <div className="space-y-6">
         <PageHeader
-          meta="Research & Technology · Equipment & Local Fabricators"
-          title="Machinery and Equipment"
-          description="Industrial processing machinery catalog distinguishing locally fabricated Nigerian equipment from imported OEM systems."
+          meta="Research & Tech · Equipment List"
+          title="Machines & Equipment"
+          description="Factory machines showing which ones are already built in Nigeria and which ones still need to be imported."
         />
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           <StatCard label="Catalogued Equipment" value={String(state.machinery.length)} />
-          <StatCard label="Local Fabrication Available" value={String(localCount)} subtext={`${Math.round((localCount / state.machinery.length) * 100)}% of catalog`} />
+          <StatCard label="Local Fabrication Available" value={String(localCount)} subtext={`${Math.round((localCount / Math.max(1, state.machinery.length)) * 100)}% of catalog`} />
           <StatCard label="Imported OEM Only" value={String(state.machinery.length - localCount)} />
         </div>
         <DataTable
-          data={state.machinery}
+          data={filteredMach}
           columns={machColumns}
           searchPlaceholder="Search equipment or local fabricator…"
-          onExportExcel={() => exportRowsToExcel(state.machinery as unknown as Record<string, unknown>[], 'IRMS_Machinery.xlsx')}
+          toolbarExtra={
+            <select
+              value={machFilter}
+              onChange={(e) => setMachFilter(e.target.value as 'ALL' | 'LOCAL' | 'IMPORTED')}
+              className="rounded border border-[#DCE4EC] bg-[#F4F6F9] px-2.5 py-1.5 text-xs dark:border-[#2E4563] dark:bg-[#16253B]"
+            >
+              <option value="ALL">All Sourcing Types</option>
+              <option value="LOCAL">Local Fabrication Available</option>
+              <option value="IMPORTED">Imported OEM Only</option>
+            </select>
+          }
+          onExportExcel={() => exportRowsToExcel(filteredMach as unknown as Record<string, unknown>[], 'IRMS_Machinery.xlsx')}
         />
       </div>
     );
@@ -161,9 +275,9 @@ export function ResearchTechnologyPage({
     return (
       <div className="space-y-6">
         <PageHeader
-          meta="Research & Technology · Pipeline View"
-          title="Research Commercialisation"
-          description="Stage-gate progression of R&D outputs from initial concept through industrial licensing and commercial deployment."
+          meta="Research & Tech · Lab to Market"
+          title="Turning Research into Products"
+          description="Track how research projects move from early ideas to real factory production. Click any card to see details."
         />
         <div className="grid grid-cols-1 gap-3 md:grid-cols-5">
           {stages.map((st) => {
@@ -172,19 +286,25 @@ export function ResearchTechnologyPage({
               <SectionCard key={st} title={`${st} (${items.length})`} className="min-h-[260px]">
                 <div className="space-y-2.5 text-xs">
                   {items.map((it) => (
-                    <div key={it.id} className="rounded border border-[#DCE4EC] bg-[#F4F6F9] p-2.5 dark:border-[#21344D] dark:bg-[#16253B]/50">
+                    <button
+                      key={it.id}
+                      type="button"
+                      onClick={() => setSelectedRnd(it)}
+                      className="w-full rounded border border-[#DCE4EC] bg-[#F4F6F9] p-2.5 text-left transition-colors hover:border-[#006747] dark:border-[#21344D] dark:bg-[#16253B]/50 dark:hover:border-[#38A377]"
+                    >
                       <div className="font-semibold text-[#102A43] line-clamp-2 dark:text-[#E8EEF5]">{it.title}</div>
                       <div className="mt-1 flex items-center justify-between text-[11px] text-[#526A84] dark:text-[#8FA4BC]">
                         <span className="font-mono">TRL {it.trl}</span>
                         <span className="font-mono">{it.hsCode}</span>
                       </div>
-                    </div>
+                    </button>
                   ))}
                 </div>
               </SectionCard>
             );
           })}
         </div>
+        {detailModal}
       </div>
     );
   }
@@ -193,9 +313,9 @@ export function ResearchTechnologyPage({
     return (
       <div className="space-y-6">
         <PageHeader
-          meta="Research & Technology · Maturity Assessment"
-          title="Technology Readiness Assessment (TRL 1–9)"
-          description="Distribution of R&D initiatives across NASA/RMRDC Technology Readiness Levels identifying gaps between lab proof and commercial scale."
+          meta="Research & Tech · Readiness Levels"
+          title="How Ready Is the Tech? (1–9)"
+          description="See which research ideas are still early lab tests and which ones are ready for full factory use."
         />
         <SectionCard title="Research Portfolio Distribution by TRL Level">
           <div className="h-[320px]">
@@ -215,6 +335,56 @@ export function ResearchTechnologyPage({
           <StatCard label="Pilot Validation (TRL 4–6)" value={String(state.researchProjects.filter((r) => r.trl >= 4 && r.trl <= 6).length)} subtext="Scale-up focus" />
           <StatCard label="Market Ready (TRL 7–9)" value={String(state.researchProjects.filter((r) => r.trl >= 7).length)} subtext="Licensing ready" />
         </div>
+
+        <SectionCard
+          title="Research Gap Analysis (Flagged R&D Opportunities)"
+          subtitle="Relationships classified as Research Required in the compatibility engine that require lab validation before entering ISPI scoring."
+          noPadding
+        >
+          <div className="table-scroll">
+            <table className="w-full text-left text-xs">
+              <thead className="border-b border-[#DCE4EC] bg-[#F4F6F9] dark:border-[#21344D] dark:bg-[#16253B]/75">
+                <tr>
+                  <th className="px-4 py-2.5 font-semibold">Imported Product</th>
+                  <th className="px-4 py-2.5 font-semibold">Candidate Substitute</th>
+                  <th className="px-4 py-2.5 text-right font-semibold">Import Spend</th>
+                  <th className="px-4 py-2.5 text-right font-semibold">Active R&amp;D</th>
+                  <th className="px-4 py-2.5 text-right font-semibold">Max TRL</th>
+                  <th className="px-4 py-2.5 font-semibold">Primary Technical Gap</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#DCE4EC] dark:divide-[#21344D]">
+                {researchGapRows.length === 0 ? (
+                  <tr>
+                    <td colSpan={6} className="px-4 py-6 text-center text-[#526A84] dark:text-[#8FA4BC]">
+                      No unresolved Research Required relationships detected.
+                    </td>
+                  </tr>
+                ) : (
+                  researchGapRows.map((g) => (
+                    <tr key={g.id} className="hover:bg-[#F4F6F9]/70 dark:hover:bg-[#16253B]/40">
+                      <td className="px-4 py-2.5">
+                        <button
+                          type="button"
+                          onClick={() => navigate(`/products/${g.productId}?tab=Research+%26+Development`)}
+                          className="text-left font-medium text-[#006747] hover:underline dark:text-[#70BF9C]"
+                        >
+                          <div>{g.productName}</div>
+                          <div className="font-mono text-[11px] text-[#526A84] dark:text-[#8FA4BC]">HS {g.hsCode}</div>
+                        </button>
+                      </td>
+                      <td className="px-4 py-2.5">{g.substitute}</td>
+                      <td className="px-4 py-2.5 text-right font-mono">{formatCompactNGN(g.importSpendNGN)}</td>
+                      <td className="px-4 py-2.5 text-right font-mono">{g.activeRndCount}</td>
+                      <td className="px-4 py-2.5 text-right font-mono">{g.highestTrl ? `TRL ${g.highestTrl}` : '—'}</td>
+                      <td className="px-4 py-2.5 text-[#526A84] dark:text-[#8FA4BC]">{g.limitations}</td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
+        </SectionCard>
       </div>
     );
   }
@@ -222,9 +392,9 @@ export function ResearchTechnologyPage({
   return (
     <div className="space-y-6">
       <PageHeader
-        meta="Research & Technology · National R&D Registry"
-        title="Research Directory"
-        description="30 fictional research outputs linking Nigerian institutions, pilot plants, and local substitutes directly to imported HS codes."
+        meta="Research & Tech · Project List"
+        title="Research Projects"
+        description={`${state.researchProjects.length} Nigerian research studies linking universities, test plants, and local materials to imported products.`}
         actions={<PrimaryButton icon={Plus} onClick={() => setShowAdd(true)}>Add Research Record</PrimaryButton>}
       />
       <DataTable
@@ -233,6 +403,8 @@ export function ResearchTechnologyPage({
         searchPlaceholder="Search title, institution, HS code…"
         onExportExcel={() => exportRowsToExcel(state.researchProjects as unknown as Record<string, unknown>[], 'IRMS_Research_Directory.xlsx')}
       />
+
+      {detailModal}
 
       <Modal open={showAdd} onClose={() => setShowAdd(false)} title="Record R&D Output">
         <form
@@ -247,18 +419,29 @@ export function ResearchTechnologyPage({
               linkedProductId: prod.id,
               hsCode: prod.hsCode,
               proposedLocalSubstitute: form.proposedLocalSubstitute || 'Locally derived substitute',
-              findings: 'Preliminary laboratory evaluation logged in demonstration workspace.',
+              findings: form.findings.trim() || 'Preliminary laboratory evaluation logged in demonstration workspace.',
               budgetNGN: form.budgetNGN,
               labValidationStatus: form.trl >= 5 ? 'Validated' : 'In Progress',
               trl: form.trl,
               pilotPlantAvailable: form.trl >= 6,
-              industrialPartner: state.manufacturers[0]?.name ?? 'TBD',
+              industrialPartner: form.industrialPartner.trim() || state.manufacturers[0]?.name || 'Unassigned',
               ipStatus: 'Pending Patent',
               commercialisationStatus: form.trl >= 9 ? 'Commercialised' : form.trl >= 7 ? 'Licensing' : form.trl >= 5 ? 'Pilot Stage' : 'Lab Prototype',
               documents: [],
               yearStarted: 2026,
             });
             setShowAdd(false);
+            setForm({
+              title: '',
+              institution: 'RMRDC Pilot Plant Division',
+              principalInvestigator: '',
+              linkedProductId: state.products[0]?.id ?? 'prd-001',
+              proposedLocalSubstitute: '',
+              industrialPartner: state.manufacturers[0]?.name ?? '',
+              trl: 5,
+              budgetNGN: 85000000,
+              findings: '',
+            });
           }}
         >
           <div className="space-y-3">
@@ -278,13 +461,31 @@ export function ResearchTechnologyPage({
               <div>
                 <label className="mb-1 block font-semibold">Target Imported Product</label>
                 <select value={form.linkedProductId} onChange={(e) => setForm({ ...form, linkedProductId: e.target.value })} className="w-full rounded border border-[#DCE4EC] px-3 py-2 dark:border-[#2E4563] dark:bg-[#16253B]">
-                  {state.products.slice(0, 45).map((p) => <option key={p.id} value={p.id}>{p.hsCode} · {p.name}</option>)}
+                  {state.products.slice(0, 60).map((p) => <option key={p.id} value={p.id}>{p.hsCode} · {p.name}</option>)}
                 </select>
               </div>
               <div>
-                <label className="mb-1 block font-semibold">TRL Level (1–9)</label>
-                <input type="number" min={1} max={9} value={form.trl} onChange={(e) => setForm({ ...form, trl: Number(e.target.value) })} className="w-full rounded border border-[#DCE4EC] px-3 py-2 dark:border-[#2E4563] dark:bg-[#16253B]" />
+                <label className="mb-1 block font-semibold">Proposed Local Substitute</label>
+                <input value={form.proposedLocalSubstitute} onChange={(e) => setForm({ ...form, proposedLocalSubstitute: e.target.value })} placeholder="e.g. Industrial cassava starch" className="w-full rounded border border-[#DCE4EC] px-3 py-2 dark:border-[#2E4563] dark:bg-[#16253B]" />
               </div>
+              <div>
+                <label className="mb-1 block font-semibold">Industrial Partner</label>
+                <input value={form.industrialPartner} onChange={(e) => setForm({ ...form, industrialPartner: e.target.value })} placeholder="Partner manufacturer" className="w-full rounded border border-[#DCE4EC] px-3 py-2 dark:border-[#2E4563] dark:bg-[#16253B]" />
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                <div>
+                  <label className="mb-1 block font-semibold">TRL (1–9)</label>
+                  <input type="number" min={1} max={9} value={form.trl} onChange={(e) => setForm({ ...form, trl: Number(e.target.value) })} className="w-full rounded border border-[#DCE4EC] px-3 py-2 dark:border-[#2E4563] dark:bg-[#16253B]" />
+                </div>
+                <div>
+                  <label className="mb-1 block font-semibold">Budget (NGN)</label>
+                  <input type="number" min={0} step={5000000} value={form.budgetNGN} onChange={(e) => setForm({ ...form, budgetNGN: Number(e.target.value) })} className="w-full rounded border border-[#DCE4EC] px-3 py-2 dark:border-[#2E4563] dark:bg-[#16253B]" />
+                </div>
+              </div>
+            </div>
+            <div>
+              <label className="mb-1 block font-semibold">Key Findings / Summary</label>
+              <textarea rows={2} value={form.findings} onChange={(e) => setForm({ ...form, findings: e.target.value })} placeholder="Summarise lab assay results, pilot trials, or technical constraints…" className="w-full rounded border border-[#DCE4EC] px-3 py-2 dark:border-[#2E4563] dark:bg-[#16253B]" />
             </div>
           </div>
           <div className="flex justify-end gap-2 pt-2">

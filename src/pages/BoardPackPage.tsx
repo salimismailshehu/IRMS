@@ -45,27 +45,27 @@ interface SectionState {
 }
 
 const SECTION_LIST: SectionToggle[] = [
-  { id: 'coverKpis', label: 'Cover & Executive KPI Summary' },
-  { id: 'suppliedBaseline', label: '6 Supplied Historical Baseline Reconciliation' },
-  { id: 'concentrationHotspots', label: 'Trade Concentration & Strategic Hotspots' },
-  { id: 'sectoralDependency', label: 'Sectoral Dependency & Supply Gaps' },
-  { id: 'ispiOpportunities', label: 'Priority ISPI Opportunities & FX Savings' },
-  { id: 'programmesRisks', label: 'Active Programmes & Risk Watchlist' },
-  { id: 'dataQualityLocalContent', label: 'Data Quality Audit & Local Content Assessment' },
-  { id: 'recommendationsSignoff', label: 'Recommended Policy Actions & Sign-off' },
+  { id: 'coverKpis', label: 'Cover & Key Summary Numbers' },
+  { id: 'suppliedBaseline', label: '6 Official Starting Import Records (2023–2025)' },
+  { id: 'concentrationHotspots', label: 'Top Imports & Main Supplier Countries' },
+  { id: 'sectoralDependency', label: 'Which Sectors Rely Most on Imports' },
+  { id: 'ispiOpportunities', label: 'Best Local Replacement Options & Savings' },
+  { id: 'programmesRisks', label: 'Active Programmes & Items Needing Attention' },
+  { id: 'dataQualityLocalContent', label: 'Data Health Check & Made-in-Nigeria Share' },
+  { id: 'recommendationsSignoff', label: 'Recommended Actions & Leadership Sign-off' },
 ];
 
 export function BoardPackPage() {
   const { state, sectors, notify } = useNISMS();
 
   const [meetingTitle, setMeetingTitle] = useState(
-    'Executive Board Pack: National Import Substitution Briefing',
+    'Meeting Report: Nigeria Import Reduction Briefing',
   );
   const [sessionDate, setSessionDate] = useState(new Date().toISOString().slice(0, 10));
   const [referenceNo, setReferenceNo] = useState('RMRDC/IRMS/EB/2026-04');
   const [preparedBy, setPreparedBy] = useState<string>(state.currentRole);
   const [remarks, setRemarks] = useState(
-    'This management pack synthesises Nigeria’s baseline import exposure across 150 monitored HS 10-digit lines, highlighting strategic hotspot products, sectoral import dependencies, and priority domestic substitution programmes ready for Director-General and Board review.',
+    'This report summarizes what Nigeria imports across 150 tracked products, points out which sectors rely most on foreign goods, and highlights the best local replacement programmes ready for leadership review.',
   );
   const [sections, setSections] = useState<SectionState>({
     coverKpis: true,
@@ -568,16 +568,16 @@ export function BoardPackPage() {
       {/* Header & Controls (hidden in print) */}
       <div className="no-print space-y-5">
         <PageHeader
-          meta="Reports · Executive Governance Pack"
-          title="Executive Board Pack"
-          description="Live meeting-ready briefing compiled directly from current IRMS datasets. Configure included sections, print cleanly to A4, or download a multi-page institutional PDF."
+          meta="Reports · Printable Briefing"
+          title="Meeting Report (PDF)"
+          description="Ready-to-share briefing built live from your current data. Choose which sections to include, print cleanly to A4, or download a multi-page PDF."
           actions={
             <>
               <SecondaryButton icon={Printer} onClick={() => window.print()}>
                 Print / Save as PDF
               </SecondaryButton>
               <PrimaryButton icon={Download} onClick={handleDownloadPDF}>
-                Download Multi-Page PDF
+                Download PDF
               </PrimaryButton>
             </>
           }
@@ -733,8 +733,8 @@ export function BoardPackPage() {
           <section className="board-pack-page rounded-md border border-[#DCE4EC] bg-white p-6 text-[#102A43] shadow-surface sm:p-8">
             <BoardPackSectionHeader
               index="02"
-              title="Supplied Historical Baseline Reconciliation (2023–2025)"
-              subtitle="Exact figures from Nigeria Top 150 Most Frequently Imported Raw Materials/Products report"
+              title="6 Official Starting Import Records (2023–2025)"
+              subtitle="Exact totals from the Nigeria Top 150 Most Frequently Imported Products report"
               refNo={referenceNo}
             />
             <div className="table-scroll mt-4">
@@ -771,8 +771,8 @@ export function BoardPackPage() {
           <section className="board-pack-page rounded-md border border-[#DCE4EC] bg-white p-6 text-[#102A43] shadow-surface sm:p-8">
             <BoardPackSectionHeader
               index="03"
-              title="Trade Concentration & Strategic Hotspot Analysis"
-              subtitle={`Product HHI: ${formatNumber(concentration.hhiProduct)} (${concentration.concentrationLabel}) · Origin HHI: ${formatNumber(concentration.hhiCountry)}`}
+              title="Top Imports & Main Supplier Countries"
+              subtitle={`Product spread score: ${formatNumber(concentration.hhiProduct)} (${concentration.concentrationLabel}) · Supplier country spread: ${formatNumber(concentration.hhiCountry)}`}
               refNo={referenceNo}
             />
             <div className="mt-4 h-[210px]">
@@ -828,8 +828,8 @@ export function BoardPackPage() {
           <section className="board-pack-page rounded-md border border-[#DCE4EC] bg-white p-6 text-[#102A43] shadow-surface sm:p-8">
             <BoardPackSectionHeader
               index="04"
-              title="Sectoral Import Dependency & Supply Gaps"
-              subtitle="Share of domestic industrial demand satisfied by imports across monitored RMRDC sectors"
+              title="Which Sectors Rely Most on Imports"
+              subtitle="How much of each Nigerian sector’s needs are still met by imports"
               refNo={referenceNo}
             />
             <div className="mt-4 h-[210px]">
@@ -878,8 +878,8 @@ export function BoardPackPage() {
           <section className="board-pack-page rounded-md border border-[#DCE4EC] bg-white p-6 text-[#102A43] shadow-surface sm:p-8">
             <BoardPackSectionHeader
               index="05"
-              title="Priority ISPI Opportunities & FX Savings"
-              subtitle="Top 10 ranked substitution candidates from the 10-criterion weighted feasibility index"
+              title="Best Local Replacement Options & Savings"
+              subtitle="Top 10 products we can most realistically make in Nigeria, ranked by readiness score"
               refNo={referenceNo}
             />
             <div className="table-scroll mt-4">
@@ -923,8 +923,8 @@ export function BoardPackPage() {
           <section className="board-pack-page rounded-md border border-[#DCE4EC] bg-white p-6 text-[#102A43] shadow-surface sm:p-8">
             <BoardPackSectionHeader
               index="06"
-              title="Active Programmes & Risk Watchlist"
-              subtitle="Implementation status across 15 substitution programmes and flagged interventions"
+              title="Active Programmes & Items Needing Attention"
+              subtitle="Progress across 15 active programmes and projects currently delayed or at risk"
               refNo={referenceNo}
             />
             <div className="table-scroll mt-4">
@@ -988,8 +988,8 @@ export function BoardPackPage() {
           <section className="board-pack-page rounded-md border border-[#DCE4EC] bg-white p-6 text-[#102A43] shadow-surface sm:p-8">
             <BoardPackSectionHeader
               index="07"
-              title="Data Quality Audit & Local Content Assessment"
-              subtitle="Live relationship compatibility audit and domestic value-added ratios for assessed finished products"
+              title="Data Health Check & Made-in-Nigeria Share"
+              subtitle="How reliable our product links are and what share of each finished product is made locally"
               refNo={referenceNo}
             />
             <div className="mt-4 grid grid-cols-2 gap-3 text-xs sm:grid-cols-5">
@@ -1056,8 +1056,8 @@ export function BoardPackPage() {
           <section className="board-pack-page rounded-md border border-[#DCE4EC] bg-white p-6 text-[#102A43] shadow-surface sm:p-8">
             <BoardPackSectionHeader
               index="08"
-              title="Recommended Policy Actions & Executive Sign-Off"
-              subtitle="Priority policy interventions and formal board endorsement block"
+              title="Recommended Actions & Leadership Sign-off"
+              subtitle="Suggested policy steps and space for formal leadership approval"
               refNo={referenceNo}
             />
             <div className="mt-4 space-y-3">

@@ -361,10 +361,10 @@ export function IndustrialIntelligencePage({
   return (
     <div className="space-y-6">
       <PageHeader
-        meta="Industrial Intelligence · Fictional Demonstration Registry"
-        title="Manufacturer Directory"
-        description="60 profiled Nigerian manufacturers tracking installed capacity, actual output, local vs imported raw materials, and operational challenges."
-        actions={<PrimaryButton icon={Plus} onClick={() => setShowAdd(true)}>Register Manufacturer</PrimaryButton>}
+        meta="Local Factories · Demo Factory List"
+        title="Nigerian Factories"
+        description="60 Nigerian factories tracking how much they can make, how much they actually produce, and how much local raw material they use."
+        actions={<PrimaryButton icon={Plus} onClick={() => setShowAdd(true)}>Add Factory</PrimaryButton>}
       />
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">

@@ -28,6 +28,7 @@ import {
   formatScoreOrNA,
 } from '../services/calculations';
 import { getClassificationMeta } from '../services/compatibility/productClassificationEngine';
+import { calculateComponentEconomicImpact } from '../services/economics/substitutionImpactCalculator';
 import { LocalAlternativesPanel } from '../components/LocalAlternativesPanel';
 import { exportReportToPDF, exportRowsToExcel } from '../services/exportService';
 import type { ImportProduct } from '../types/nisms';
@@ -150,9 +151,9 @@ export function ProductDirectoryPage({
     return (
       <div className="space-y-6">
         <PageHeader
-          meta="Product Management · Hierarchical Taxonomy"
-          title="HS Code Classification"
-          description="Expandable parent-child Harmonized System grouping preserving leading zeros across 2, 4, 6, 8, and 10-digit levels."
+          meta="Products · Customs Grouping"
+          title="Product Codes (HS List)"
+          description="Browse imported products grouped from broad chapters down to specific 10-digit customs codes."
         />
 
         <div className="flex flex-wrap items-center gap-1.5">
@@ -744,48 +745,74 @@ export function ProductProfilePage() {
                 </ul>
               )
             )}
-            {activeTab === 'Economic Impact' && (
-              <div className="space-y-3">
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                  <StatCard label="Annual Import Outflow" value={formatCompactUSD(product.valueUSD / 3)} />
-                  <StatCard
-                    label="Attributable Net FX Savings"
-                    value={
-                      opp && opp.netAnnualFxSavingsUSD !== null && opp.netAnnualFxSavingsUSD !== undefined
-                        ? formatCompactUSD(opp.netAnnualFxSavingsUSD)
-                        : 'N/A'
-                    }
-                    subtext={
-                      opp && opp.attributableValueSharePct
-                        ? `Scoped to ${opp.attributableValueSharePct}% share`
-                        : 'Insufficient evidence to estimate economic impact.'
-                    }
-                  />
-                  <StatCard label="Local Demand Base" value={formatCompactQty(product.domesticDemandKG)} />
-                </div>
-                {opp && (
+            {activeTab === 'Economic Impact' && (() => {
+              const impact = opp
+                ? calculateComponentEconomicImpact({
+                    annualProductImportUSD: product.valueUSD / 3,
+                    attributableValueSharePct: opp.attributableValueSharePct ?? 100,
+                    targetReplacementSharePct: product.targetSubstitutionRate2030,
+                    compatibilityStatus: opp.compatibilityStatus ?? 'Insufficient Evidence',
+                    substitutionType: opp.substitutionType ?? 'TYPE_8_INSUFFICIENT_EVIDENCE',
+                    hasEconomicData: product.valueUSD > 0,
+                  })
+                : null;
+              return (
+                <div className="space-y-3">
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-4">
+                    <StatCard label="Annual Import Outflow" value={formatCompactUSD(product.valueUSD / 3)} />
+                    <StatCard
+                      label="Gross Attributable Cap"
+                      value={impact?.grossAttributableReplacementUSD != null ? formatCompactUSD(impact.grossAttributableReplacementUSD) : 'N/A'}
+                      subtext={opp?.attributableValueSharePct ? `${opp.attributableValueSharePct}% share` : 'Unassessed'}
+                    />
+                    <StatCard
+                      label="Imported Input Deduction"
+                      value={impact?.importedInputDeductionUSD != null ? `-${formatCompactUSD(impact.importedInputDeductionUSD)}` : 'N/A'}
+                      subtext="Residual foreign inputs"
+                    />
+                    <StatCard
+                      label="Net FX Savings / yr"
+                      value={impact?.netForeignExchangeSavingsUSD != null ? formatCompactUSD(impact.netForeignExchangeSavingsUSD) : 'N/A'}
+                      subtext={impact ? impact.message : 'Insufficient evidence to estimate economic impact.'}
+                    />
+                  </div>
                   <p className="text-[11px] text-[#526A84] dark:text-[#8FA4BC]">
-                    Economic impact estimates strictly cap savings at the attributable component or product share and deduct imported input dependencies.
+                    Economic impact estimates strictly cap savings at the attributable component or product share and deduct residual imported input dependencies.
                   </p>
-                )}
-              </div>
-            )}
+                </div>
+              );
+            })()}
             {activeTab === 'Supporting Documents' && (
               <ul className="divide-y divide-[#DCE4EC] dark:divide-[#21344D]">
                 <li className="py-2 flex justify-between"><span>{`HS_${product.hsCode}_Baseline_Reconciliation.xlsx`}</span><span className="text-[#526A84] dark:text-[#8FA4BC]">Supplied / Demo</span></li>
                 <li className="py-2 flex justify-between"><span>{`IRMS_Technical_Brief_${product.hsCode}.pdf`}</span><span className="text-[#526A84] dark:text-[#8FA4BC]">Generated via Export</span></li>
               </ul>
             )}
-            {activeTab === 'Activity History' && (
-              <ul className="divide-y divide-[#DCE4EC] dark:divide-[#21344D]">
-                {state.auditLogs.slice(0, 8).map((l) => (
-                  <li key={l.id} className="py-2 flex justify-between gap-2">
-                    <span><strong>{l.action}</strong> — {l.details}</span>
-                    <span className="font-mono text-[#526A84] dark:text-[#8FA4BC] shrink-0">{l.timestamp}</span>
-                  </li>
-                ))}
-              </ul>
-            )}
+            {activeTab === 'Activity History' && (() => {
+              const matching = state.auditLogs.filter(
+                (l) =>
+                  l.details.includes(product.hsCode) ||
+                  l.details.toLowerCase().includes(product.name.toLowerCase().slice(0, 18)),
+              );
+              const list = matching.length > 0 ? matching.slice(0, 10) : state.auditLogs.slice(0, 6);
+              return (
+                <div className="space-y-2">
+                  {matching.length === 0 && (
+                    <p className="text-[11px] text-[#526A84] dark:text-[#8FA4BC]">
+                      No product-specific edits logged yet for HS {product.hsCode}. Showing recent workspace audit entries.
+                    </p>
+                  )}
+                  <ul className="divide-y divide-[#DCE4EC] dark:divide-[#21344D]">
+                    {list.map((l) => (
+                      <li key={l.id} className="py-2 flex justify-between gap-2">
+                        <span><strong>{l.action}</strong> — {l.details}</span>
+                        <span className="font-mono text-[#526A84] dark:text-[#8FA4BC] shrink-0">{l.timestamp}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              );
+            })()}
           </div>
         </SectionCard>
       )}

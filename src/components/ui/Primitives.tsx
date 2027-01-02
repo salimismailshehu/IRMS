@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import {
   useReactTable,
   getCoreRowModel,
@@ -20,11 +21,14 @@ import {
   Download,
   FileSpreadsheet,
   FileText,
-  Info,
+  HelpCircle,
+  Lightbulb,
   Search,
   X,
 } from 'lucide-react';
 import { ResponsiveContainer, LineChart, Line } from 'recharts';
+import { InfoTip } from './InfoTip';
+import { getPageTipForPath } from '../../data/pageTips';
 
 export function PageHeader({
   title,
@@ -37,23 +41,77 @@ export function PageHeader({
   actions?: React.ReactNode;
   meta?: string;
 }) {
+  const { pathname } = useLocation();
+  const [showTip, setShowTip] = useState(false);
+  const pageTip = useMemo(() => getPageTipForPath(pathname), [pathname]);
+
   return (
-    <div className="mb-6 flex flex-col gap-4 border-b border-[var(--border-hairline)] pb-5 lg:flex-row lg:items-end lg:justify-between">
-      <div className="min-w-0">
-        {meta && (
-          <p className="mb-1 text-xs font-medium text-[var(--ink-muted)]">
-            {meta}
+    <div className="mb-6 border-b border-[var(--border-hairline)] pb-5">
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+        <div className="min-w-0">
+          {meta && (
+            <p className="mb-1 text-[11px] font-semibold uppercase tracking-wider text-[var(--accent-ink)]">
+              {meta}
+            </p>
+          )}
+          <div className="flex flex-wrap items-center gap-2.5">
+            <h1 className="text-2xl font-bold tracking-tight text-[var(--ink-primary)] sm:text-[1.625rem]">
+              {title}
+            </h1>
+            <button
+              type="button"
+              onClick={() => setShowTip((v) => !v)}
+              aria-expanded={showTip}
+              className="no-print inline-flex h-6 items-center gap-1 rounded border border-[var(--border-hairline)] bg-[var(--surface-subtle)] px-2 text-[11px] font-medium text-[var(--ink-secondary)] whitespace-nowrap shrink-0 transition-colors hover:border-[#006747]/40 hover:text-[#006747] dark:hover:border-[#38A377]/50 dark:hover:text-[#70BF9C]"
+            >
+              <HelpCircle className="h-3 w-3 shrink-0" />
+              {showTip ? 'Hide tip' : 'Quick tip'}
+            </button>
+          </div>
+          <p className="mt-1.5 max-w-3xl text-sm leading-relaxed text-[var(--ink-secondary)]">
+            {description}
           </p>
+        </div>
+        {actions && (
+          <div className="flex flex-wrap items-center gap-2 shrink-0">{actions}</div>
         )}
-        <h1 className="text-2xl font-bold tracking-tight text-[var(--ink-primary)]">
-          {title}
-        </h1>
-        <p className="mt-1 max-w-3xl text-sm leading-relaxed text-[var(--ink-secondary)]">
-          {description}
-        </p>
       </div>
-      {actions && (
-        <div className="flex flex-wrap items-center gap-2 shrink-0">{actions}</div>
+
+      {showTip && (
+        <div className="no-print group-fade mt-4 rounded-lg border border-[#006747]/25 bg-[#006747]/5 px-4 py-3 text-xs dark:border-[#38A377]/35 dark:bg-[#38A377]/10">
+          <div className="flex items-start justify-between gap-3">
+            <div className="flex min-w-0 items-start gap-2.5">
+              <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-[#006747] dark:text-[#70BF9C]" />
+              <div className="min-w-0">
+                <div className="font-semibold text-[#004D36] dark:text-[#A6D9C2]">
+                  {pageTip.title} — In plain terms
+                </div>
+                <p className="mt-0.5 leading-relaxed text-[var(--ink-secondary)]">
+                  {pageTip.plainSummary}{' '}
+                  <strong className="font-semibold text-[var(--ink-primary)]">
+                    Why it matters:
+                  </strong>{' '}
+                  {pageTip.whyItMatters}
+                </p>
+                {pageTip.tips.length > 0 && (
+                  <ul className="mt-1.5 list-disc space-y-0.5 pl-4 text-[11px] leading-relaxed text-[var(--ink-secondary)]">
+                    {pageTip.tips.map((tip) => (
+                      <li key={tip}>{tip}</li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => setShowTip(false)}
+              aria-label="Hide quick tip"
+              className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded text-[var(--ink-secondary)] hover:bg-[var(--surface-card)]"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          </div>
+        </div>
       )}
     </div>
   );
@@ -82,12 +140,12 @@ export function SectionCard({
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-hairline)] px-5 py-3.5">
           <div className="min-w-0">
             {title && (
-              <h2 className="text-sm font-semibold text-[var(--ink-primary)]">
+              <h2 className="text-sm font-semibold tracking-tight text-[var(--ink-primary)]">
                 {title}
               </h2>
             )}
             {subtitle && (
-              <p className="mt-0.5 text-xs text-[var(--ink-muted)]">
+              <p className="mt-0.5 text-xs leading-snug text-[var(--ink-muted)]">
                 {subtitle}
               </p>
             )}
@@ -127,39 +185,45 @@ export function StatCard({
   const deltaColor = !delta
     ? 'text-[var(--ink-muted)]'
     : isGood
-    ? 'text-[#006747] dark:text-[#70BF9C]'
+    ? 'text-[var(--accent-ink)]'
     : 'text-[#B91C1C] dark:text-rose-400';
 
   const sparkData = sparkline?.map((v, idx) => ({ idx, v }));
 
-  const Wrapper = onClick ? 'button' : 'div';
   return (
-    <Wrapper
-      type={onClick ? 'button' : undefined}
-      onClick={onClick}
-      className={`group flex min-w-0 flex-col justify-between rounded-lg border border-[var(--border-hairline)] bg-[var(--surface-card)] p-4 text-left shadow-surface ${
+    <div
+      className={`group relative flex min-w-0 flex-col justify-between rounded-lg border border-[var(--border-hairline)] bg-[var(--surface-card)] px-4 py-3.5 text-left shadow-surface ${
         onClick
-          ? 'cursor-pointer hover:border-[#006747]/60 hover:bg-[#ECF7F2]/30 dark:hover:border-[#38A377]/60 dark:hover:bg-[#16253B]'
+          ? 'hover:border-[var(--accent-primary)] hover:bg-[var(--accent-soft)]/50'
           : ''
       }`}
     >
-      <div className="flex items-start justify-between gap-2">
+      {onClick && (
+        <button
+          type="button"
+          onClick={onClick}
+          aria-label={`${label}: ${value}`}
+          className="absolute inset-0 z-0 cursor-pointer rounded-lg"
+        />
+      )}
+
+      <div className="pointer-events-none relative z-10 flex items-start justify-between gap-2">
         <span className="line-clamp-1 text-xs font-medium text-[var(--ink-secondary)]">
           {label}
         </span>
         <div className="flex items-center gap-1.5 shrink-0">
           {tooltip && (
-            <span title={tooltip} className="text-[var(--ink-muted)] hover:text-[var(--ink-primary)]">
-              <Info className="h-3.5 w-3.5" />
+            <span className="pointer-events-auto relative z-20 inline-flex items-center">
+              <InfoTip text={tooltip} title={label} />
             </span>
           )}
-          {Icon && <Icon className="h-4 w-4 text-[#006747] dark:text-[#70BF9C]" />}
+          {Icon && <Icon className="h-4 w-4 text-[var(--accent-ink)] opacity-90 group-hover:opacity-100" />}
         </div>
       </div>
 
-      <div className="mt-2.5 flex items-end justify-between gap-2">
+      <div className="pointer-events-none relative z-10 mt-2.5 flex items-end justify-between gap-2">
         <div className="min-w-0">
-          <div className="font-mono text-xl font-semibold tracking-tight text-[var(--ink-primary)] slashed-zero">
+          <div className="font-mono text-[1.35rem] font-semibold leading-tight tracking-tight text-[var(--ink-primary)] slashed-zero">
             {value}
           </div>
           <div className="mt-1 flex items-center gap-2 text-xs">
@@ -186,7 +250,7 @@ export function StatCard({
           </div>
         )}
       </div>
-    </Wrapper>
+    </div>
   );
 }
 
